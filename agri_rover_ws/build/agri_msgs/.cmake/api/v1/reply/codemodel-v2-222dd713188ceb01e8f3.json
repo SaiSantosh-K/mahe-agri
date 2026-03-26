@@ -1,0 +1,242 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Release-fe56d276079b8e7c561c.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.20"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				},
+				{
+					"build" : "agri_msgs__py",
+					"jsonFile" : "directory-agri_msgs__py-Release-885728f809a1edc7a023.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.20"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/home/santosh/agri_rover_ws/build/agri_msgs/agri_msgs__py",
+					"targetIndexes" : 
+					[
+						2
+					]
+				}
+			],
+			"name" : "Release",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1
+					],
+					"name" : "agri_msgs",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs-Release-3805111856c196a4c513.json",
+					"name" : "agri_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs__cpp-Release-f7617c0df374add54a88.json",
+					"name" : "agri_msgs__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "agri_msgs__py::@54ec1d9fe573c1d5e29e",
+					"jsonFile" : "target-agri_msgs__py-Release-598c4cdaa5751369de4e.json",
+					"name" : "agri_msgs__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs__rosidl_generator_c-Release-b336926dd5152f4eb8df.json",
+					"name" : "agri_msgs__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs__rosidl_generator_py-Release-bf5df00046cd948fa2fe.json",
+					"name" : "agri_msgs__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs__rosidl_generator_type_description::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs__rosidl_generator_type_description-Release-128aacbcec9afc3c5f4e.json",
+					"name" : "agri_msgs__rosidl_generator_type_description",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs__rosidl_typesupport_c-Release-e78bb3e6f84c6c121d9d.json",
+					"name" : "agri_msgs__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs__rosidl_typesupport_cpp-Release-53b945659bd4a8d7643c.json",
+					"name" : "agri_msgs__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs__rosidl_typesupport_fastrtps_c-Release-ae5a43290247099e1315.json",
+					"name" : "agri_msgs__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs__rosidl_typesupport_fastrtps_cpp-Release-976bf05a8e4d60dfcd50.json",
+					"name" : "agri_msgs__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs__rosidl_typesupport_introspection_c-Release-a74992c2c157c98ac010.json",
+					"name" : "agri_msgs__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs__rosidl_typesupport_introspection_cpp-Release-fcc80054f3f0f9042001.json",
+					"name" : "agri_msgs__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs_s__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs_s__rosidl_typesupport_c-Release-a9ad412853022af70faa.json",
+					"name" : "agri_msgs_s__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs_s__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs_s__rosidl_typesupport_fastrtps_c-Release-6ca607834fcddb192118.json",
+					"name" : "agri_msgs_s__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs_s__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs_s__rosidl_typesupport_introspection_c-Release-28fac74ab3766dbee8fa.json",
+					"name" : "agri_msgs_s__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "agri_msgs_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-agri_msgs_uninstall-Release-0b194ad4329a735e3097.json",
+					"name" : "agri_msgs_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_agri_msgs_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_agri_msgs_egg-Release-1aee34708d4fe11054e9.json",
+					"name" : "ament_cmake_python_build_agri_msgs_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_symlink_agri_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_symlink_agri_msgs-Release-7668b438d4a3bcb057e0.json",
+					"name" : "ament_cmake_python_symlink_agri_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-Release-241b58df3561ee32a0c6.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/home/santosh/agri_rover_ws/build/agri_msgs",
+		"source" : "/home/santosh/agri_rover_ws/src/agri_msgs"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 6
+	}
+}

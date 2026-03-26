@@ -1,0 +1,31 @@
+[0.543s] Invoking command in '/home/santosh/agri_rover_ws/build/agri_msgs': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/santosh/ros2_ws/install/topic_monitor:/home/santosh/ros2_ws/install/quality_of_service_demo_py:/home/santosh/ros2_ws/install/py_pub_sub:/home/santosh/ros2_ws/install/my_service:/home/santosh/ros2_ws/install/lifecycle_py:/home/santosh/ros2_ws/install/exp05:/home/santosh/ros2_ws/install/demo_nodes_py:/home/santosh/ros2_ws/install/action_tutorials_py:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/santosh/agri_rover_ws/src/agri_msgs -DCMAKE_INSTALL_PREFIX=/home/santosh/agri_rover_ws/install/agri_msgs
+[0.748s] -- The C compiler identification is GNU 13.3.0
+[0.841s] -- The CXX compiler identification is GNU 13.3.0
+[0.862s] -- Detecting C compiler ABI info
+[0.962s] -- Detecting C compiler ABI info - done
+[0.969s] -- Check for working C compiler: /usr/bin/cc - skipped
+[0.970s] -- Detecting C compile features
+[0.970s] -- Detecting C compile features - done
+[0.981s] -- Detecting CXX compiler ABI info
+[1.080s] -- Detecting CXX compiler ABI info - done
+[1.087s] -- Check for working CXX compiler: /usr/bin/c++ - skipped
+[1.087s] -- Detecting CXX compile features
+[1.088s] -- Detecting CXX compile features - done
+[1.104s] -- Found ament_cmake: 2.5.5 (/opt/ros/jazzy/share/ament_cmake/cmake)
+[1.284s] -- Found Python3: /usr/bin/python3 (found version "3.12.3") found components: Interpreter 
+[1.445s] -- Found rosidl_default_generators: 1.6.0 (/opt/ros/jazzy/share/rosidl_default_generators/cmake)
+[1.466s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[1.578s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[1.666s] -- Found rosidl_adapter: 4.6.7 (/opt/ros/jazzy/share/rosidl_adapter/cmake)
+[1.675s] -- Found std_msgs: 5.3.6 (/opt/ros/jazzy/share/std_msgs/cmake)
+[1.730s] -- Found geometry_msgs: 5.3.6 (/opt/ros/jazzy/share/geometry_msgs/cmake)
+[2.034s] [31mCMake Error at /opt/ros/jazzy/share/rosidl_cmake/cmake/rosidl_generate_interfaces.cmake:223 (message):
+[2.034s]   Packages installing interfaces must include
+[2.034s]   '<member_of_group>rosidl_interface_packages</member_of_group>' in their
+[2.034s]   package.xml
+[2.034s] Call Stack (most recent call first):
+[2.034s]   CMakeLists.txt:9 (rosidl_generate_interfaces)
+[2.034s] 
+[2.034s] [0m
+[2.034s] -- Configuring incomplete, errors occurred!
+[2.043s] Invoked command in '/home/santosh/agri_rover_ws/build/agri_msgs' returned '1': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/santosh/ros2_ws/install/topic_monitor:/home/santosh/ros2_ws/install/quality_of_service_demo_py:/home/santosh/ros2_ws/install/py_pub_sub:/home/santosh/ros2_ws/install/my_service:/home/santosh/ros2_ws/install/lifecycle_py:/home/santosh/ros2_ws/install/exp05:/home/santosh/ros2_ws/install/demo_nodes_py:/home/santosh/ros2_ws/install/action_tutorials_py:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/santosh/agri_rover_ws/src/agri_msgs -DCMAKE_INSTALL_PREFIX=/home/santosh/agri_rover_ws/install/agri_msgs

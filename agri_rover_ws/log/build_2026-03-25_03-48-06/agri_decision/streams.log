@@ -1,0 +1,33 @@
+[1.470s] Invoking command in '/home/santosh/agri_rover_ws/src/agri_decision': DEBUGINFOD_URLS=https://debuginfod.ubuntu.com PYTHONPATH=/home/santosh/agri_rover_ws/build/agri_decision/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/santosh/agri_rover_ws/install/agri_decision/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/agri_decision build --build-base /home/santosh/agri_rover_ws/build/agri_decision/build install --record /home/santosh/agri_rover_ws/build/agri_decision/install.log --single-version-externally-managed install_data
+[1.714s] running egg_info
+[1.714s] creating ../../build/agri_decision/agri_decision.egg-info
+[1.731s] writing ../../build/agri_decision/agri_decision.egg-info/PKG-INFO
+[1.731s] writing dependency_links to ../../build/agri_decision/agri_decision.egg-info/dependency_links.txt
+[1.731s] writing requirements to ../../build/agri_decision/agri_decision.egg-info/requires.txt
+[1.731s] writing top-level names to ../../build/agri_decision/agri_decision.egg-info/top_level.txt
+[1.731s] writing manifest file '../../build/agri_decision/agri_decision.egg-info/SOURCES.txt'
+[1.765s] reading manifest file '../../build/agri_decision/agri_decision.egg-info/SOURCES.txt'
+[1.765s] adding license file 'LICENSE'
+[1.765s] writing manifest file '../../build/agri_decision/agri_decision.egg-info/SOURCES.txt'
+[1.766s] running build
+[1.766s] running build_py
+[1.766s] creating /home/santosh/agri_rover_ws/build/agri_decision/build
+[1.766s] creating /home/santosh/agri_rover_ws/build/agri_decision/build/lib
+[1.766s] creating /home/santosh/agri_rover_ws/build/agri_decision/build/lib/agri_decision
+[1.766s] copying agri_decision/__init__.py -> /home/santosh/agri_rover_ws/build/agri_decision/build/lib/agri_decision
+[1.766s] running install
+[1.771s] running install_lib
+[1.789s] creating /home/santosh/agri_rover_ws/install/agri_decision/lib/python3.12/site-packages/agri_decision
+[1.789s] copying /home/santosh/agri_rover_ws/build/agri_decision/build/lib/agri_decision/__init__.py -> /home/santosh/agri_rover_ws/install/agri_decision/lib/python3.12/site-packages/agri_decision
+[1.789s] byte-compiling /home/santosh/agri_rover_ws/install/agri_decision/lib/python3.12/site-packages/agri_decision/__init__.py to __init__.cpython-312.pyc
+[1.789s] running install_data
+[1.790s] creating /home/santosh/agri_rover_ws/install/agri_decision/share/ament_index
+[1.790s] creating /home/santosh/agri_rover_ws/install/agri_decision/share/ament_index/resource_index
+[1.790s] creating /home/santosh/agri_rover_ws/install/agri_decision/share/ament_index/resource_index/packages
+[1.790s] copying resource/agri_decision -> /home/santosh/agri_rover_ws/install/agri_decision/share/ament_index/resource_index/packages
+[1.790s] copying package.xml -> /home/santosh/agri_rover_ws/install/agri_decision/share/agri_decision
+[1.790s] running install_egg_info
+[1.809s] Copying ../../build/agri_decision/agri_decision.egg-info to /home/santosh/agri_rover_ws/install/agri_decision/lib/python3.12/site-packages/agri_decision-0.0.0-py3.12.egg-info
+[1.809s] running install_scripts
+[1.928s] writing list of installed files to '/home/santosh/agri_rover_ws/build/agri_decision/install.log'
+[1.969s] Invoked command in '/home/santosh/agri_rover_ws/src/agri_decision' returned '0': DEBUGINFOD_URLS=https://debuginfod.ubuntu.com PYTHONPATH=/home/santosh/agri_rover_ws/build/agri_decision/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/santosh/agri_rover_ws/install/agri_decision/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/agri_decision build --build-base /home/santosh/agri_rover_ws/build/agri_decision/build install --record /home/santosh/agri_rover_ws/build/agri_decision/install.log --single-version-externally-managed install_data

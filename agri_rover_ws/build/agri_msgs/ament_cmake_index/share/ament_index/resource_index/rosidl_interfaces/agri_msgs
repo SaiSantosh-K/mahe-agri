@@ -1,0 +1,6 @@
+msg/IrrigationCmd.idl
+msg/IrrigationCmd.msg
+msg/SoilState.idl
+msg/SoilState.msg
+msg/WeatherForecast.idl
+msg/WeatherForecast.msg

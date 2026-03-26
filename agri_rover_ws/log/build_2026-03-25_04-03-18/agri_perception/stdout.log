@@ -1,0 +1,18 @@
+running egg_info
+writing ../../build/agri_perception/agri_perception.egg-info/PKG-INFO
+writing dependency_links to ../../build/agri_perception/agri_perception.egg-info/dependency_links.txt
+writing requirements to ../../build/agri_perception/agri_perception.egg-info/requires.txt
+writing top-level names to ../../build/agri_perception/agri_perception.egg-info/top_level.txt
+reading manifest file '../../build/agri_perception/agri_perception.egg-info/SOURCES.txt'
+adding license file 'LICENSE'
+writing manifest file '../../build/agri_perception/agri_perception.egg-info/SOURCES.txt'
+running build
+running build_py
+running install
+running install_lib
+running install_data
+running install_egg_info
+removing '/home/santosh/agri_rover_ws/install/agri_perception/lib/python3.12/site-packages/agri_perception-0.0.0-py3.12.egg-info' (and everything under it)
+Copying ../../build/agri_perception/agri_perception.egg-info to /home/santosh/agri_rover_ws/install/agri_perception/lib/python3.12/site-packages/agri_perception-0.0.0-py3.12.egg-info
+running install_scripts
+writing list of installed files to '/home/santosh/agri_rover_ws/build/agri_perception/install.log'

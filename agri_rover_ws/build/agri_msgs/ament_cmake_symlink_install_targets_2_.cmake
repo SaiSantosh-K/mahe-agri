@@ -1,0 +1,1 @@
+ament_cmake_symlink_install_targets("TARGET_FILES" "/home/santosh/agri_rover_ws/build/agri_msgs/rosidl_generator_py/agri_msgs/agri_msgs_s__rosidl_typesupport_c.so" "TARGETS" "agri_msgs_s__rosidl_typesupport_c" "DESTINATION" "lib/python3.12/site-packages/agri_msgs")

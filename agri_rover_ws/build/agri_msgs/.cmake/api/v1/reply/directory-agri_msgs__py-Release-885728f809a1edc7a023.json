@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "agri_msgs__py",
+		"source" : "/home/santosh/agri_rover_ws/build/agri_msgs/agri_msgs__py"
+	}
+}

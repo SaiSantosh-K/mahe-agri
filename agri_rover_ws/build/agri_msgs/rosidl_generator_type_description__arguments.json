@@ -1,0 +1,14 @@
+{
+  "package_name": "agri_msgs",
+  "output_dir": "/home/santosh/agri_rover_ws/build/agri_msgs/rosidl_generator_type_description/agri_msgs",
+  "idl_tuples": [
+    "/home/santosh/agri_rover_ws/build/agri_msgs/rosidl_adapter/agri_msgs:msg/SoilState.idl",
+    "/home/santosh/agri_rover_ws/build/agri_msgs/rosidl_adapter/agri_msgs:msg/WeatherForecast.idl",
+    "/home/santosh/agri_rover_ws/build/agri_msgs/rosidl_adapter/agri_msgs:msg/IrrigationCmd.idl"
+  ],
+  "include_paths": [
+    "std_msgs:/opt/ros/jazzy/share/std_msgs",
+    "builtin_interfaces:/opt/ros/jazzy/share/builtin_interfaces",
+    "geometry_msgs:/opt/ros/jazzy/share/geometry_msgs"
+  ]
+}

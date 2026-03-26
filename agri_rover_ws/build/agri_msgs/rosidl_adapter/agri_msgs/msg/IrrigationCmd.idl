@@ -1,0 +1,23 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from agri_msgs/msg/IrrigationCmd.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module agri_msgs {
+  module msg {
+    struct IrrigationCmd {
+      std_msgs::msg::Header header;
+
+      int32 zone_id;
+
+      boolean valve_open;
+
+      float flow_duration_sec;
+
+      float deficit_mm;
+
+      string trigger_reason;
+    };
+  };
+};

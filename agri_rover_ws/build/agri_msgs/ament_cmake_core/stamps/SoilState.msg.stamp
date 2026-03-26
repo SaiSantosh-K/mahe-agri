@@ -1,0 +1,9 @@
+std_msgs/Header header
+float32[4] moisture
+float32 nitrogen
+float32 phosphorus
+float32 potassium
+float32 temperature
+float32 humidity
+bool rain_detected
+bool[4] sensor_valid

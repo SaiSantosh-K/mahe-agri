@@ -1,0 +1,7 @@
+std_msgs/Header header
+float32 rain_mm_24h
+float32 rain_mm_48h
+float32 temperature_max
+float32 temperature_min
+float32 humidity_forecast
+bool cache_is_fresh

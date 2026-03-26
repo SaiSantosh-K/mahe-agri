@@ -1,0 +1,10 @@
+setup.py
+agri_msgs/__init__.py
+agri_msgs.egg-info/PKG-INFO
+agri_msgs.egg-info/SOURCES.txt
+agri_msgs.egg-info/dependency_links.txt
+agri_msgs.egg-info/top_level.txt
+agri_msgs/msg/__init__.py
+agri_msgs/msg/_irrigation_cmd.py
+agri_msgs/msg/_soil_state.py
+agri_msgs/msg/_weather_forecast.py

@@ -1,0 +1,2 @@
+[console_scripts]
+sensor_poller = agri_decision.sensor_poller_node:main

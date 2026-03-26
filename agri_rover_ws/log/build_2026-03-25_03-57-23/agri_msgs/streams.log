@@ -1,0 +1,18 @@
+[0.015s] Invoking command in '/home/santosh/agri_rover_ws/build/agri_msgs': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/santosh/ros2_ws/install/topic_monitor:/home/santosh/ros2_ws/install/quality_of_service_demo_py:/home/santosh/ros2_ws/install/py_pub_sub:/home/santosh/ros2_ws/install/my_service:/home/santosh/ros2_ws/install/lifecycle_py:/home/santosh/ros2_ws/install/exp05:/home/santosh/ros2_ws/install/demo_nodes_py:/home/santosh/ros2_ws/install/action_tutorials_py:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/santosh/agri_rover_ws/src/agri_msgs -DCMAKE_INSTALL_PREFIX=/home/santosh/agri_rover_ws/install/agri_msgs
+[0.035s] -- Found ament_cmake: 2.5.5 (/opt/ros/jazzy/share/ament_cmake/cmake)
+[0.308s] -- Found rosidl_default_generators: 1.6.0 (/opt/ros/jazzy/share/rosidl_default_generators/cmake)
+[0.314s] -- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+[0.357s] -- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+[0.389s] -- Found rosidl_adapter: 4.6.7 (/opt/ros/jazzy/share/rosidl_adapter/cmake)
+[0.390s] -- Found std_msgs: 5.3.6 (/opt/ros/jazzy/share/std_msgs/cmake)
+[0.423s] -- Found geometry_msgs: 5.3.6 (/opt/ros/jazzy/share/geometry_msgs/cmake)
+[0.732s] [31mCMake Error at /opt/ros/jazzy/share/rosidl_cmake/cmake/rosidl_generate_interfaces.cmake:223 (message):
+[0.732s]   Packages installing interfaces must include
+[0.732s]   '<member_of_group>rosidl_interface_packages</member_of_group>' in their
+[0.732s]   package.xml
+[0.732s] Call Stack (most recent call first):
+[0.732s]   CMakeLists.txt:9 (rosidl_generate_interfaces)
+[0.733s] 
+[0.733s] [0m
+[0.733s] -- Configuring incomplete, errors occurred!
+[0.739s] Invoked command in '/home/santosh/agri_rover_ws/build/agri_msgs' returned '1': CMAKE_PREFIX_PATH=${CMAKE_PREFIX_PATH}:/home/santosh/ros2_ws/install/topic_monitor:/home/santosh/ros2_ws/install/quality_of_service_demo_py:/home/santosh/ros2_ws/install/py_pub_sub:/home/santosh/ros2_ws/install/my_service:/home/santosh/ros2_ws/install/lifecycle_py:/home/santosh/ros2_ws/install/exp05:/home/santosh/ros2_ws/install/demo_nodes_py:/home/santosh/ros2_ws/install/action_tutorials_py:/opt/ros/jazzy DEBUGINFOD_URLS=https://debuginfod.ubuntu.com /usr/bin/cmake /home/santosh/agri_rover_ws/src/agri_msgs -DCMAKE_INSTALL_PREFIX=/home/santosh/agri_rover_ws/install/agri_msgs

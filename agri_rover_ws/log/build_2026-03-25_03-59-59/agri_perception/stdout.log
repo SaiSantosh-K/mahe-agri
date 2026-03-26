@@ -1,0 +1,15 @@
+running develop
+running egg_info
+writing agri_perception.egg-info/PKG-INFO
+writing dependency_links to agri_perception.egg-info/dependency_links.txt
+writing requirements to agri_perception.egg-info/requires.txt
+writing top-level names to agri_perception.egg-info/top_level.txt
+reading manifest file 'agri_perception.egg-info/SOURCES.txt'
+writing manifest file 'agri_perception.egg-info/SOURCES.txt'
+running build_ext
+Creating /home/santosh/agri_rover_ws/install/agri_perception/lib/python3.12/site-packages/agri-perception.egg-link (link to .)
+
+Installed /home/santosh/agri_rover_ws/build/agri_perception
+running symlink_data
+symbolically linking /home/santosh/agri_rover_ws/build/agri_perception/resource/agri_perception -> /home/santosh/agri_rover_ws/install/agri_perception/share/ament_index/resource_index/packages
+symbolically linking /home/santosh/agri_rover_ws/build/agri_perception/package.xml -> /home/santosh/agri_rover_ws/install/agri_perception/share/agri_perception

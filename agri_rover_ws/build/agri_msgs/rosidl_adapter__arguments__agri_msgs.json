@@ -1,0 +1,8 @@
+{
+  "package_name": "agri_msgs",
+  "non_idl_tuples": [
+    "/home/santosh/agri_rover_ws/src/agri_msgs:msg/SoilState.msg",
+    "/home/santosh/agri_rover_ws/src/agri_msgs:msg/WeatherForecast.msg",
+    "/home/santosh/agri_rover_ws/src/agri_msgs:msg/IrrigationCmd.msg"
+  ]
+}

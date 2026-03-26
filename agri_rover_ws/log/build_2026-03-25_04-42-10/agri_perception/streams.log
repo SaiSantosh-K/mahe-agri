@@ -1,0 +1,16 @@
+[1.292s] Invoking command in '/home/santosh/agri_rover_ws/build/agri_perception': DEBUGINFOD_URLS=https://debuginfod.ubuntu.com PYTHONPATH=/home/santosh/agri_rover_ws/build/agri_perception/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/santosh/agri_rover_ws/install/agri_perception/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/santosh/agri_rover_ws/build/agri_perception/build --no-deps
+[1.566s] running develop
+[1.758s] running egg_info
+[1.776s] writing agri_perception.egg-info/PKG-INFO
+[1.776s] writing dependency_links to agri_perception.egg-info/dependency_links.txt
+[1.776s] writing entry points to agri_perception.egg-info/entry_points.txt
+[1.776s] writing requirements to agri_perception.egg-info/requires.txt
+[1.776s] writing top-level names to agri_perception.egg-info/top_level.txt
+[1.818s] reading manifest file 'agri_perception.egg-info/SOURCES.txt'
+[1.819s] writing manifest file 'agri_perception.egg-info/SOURCES.txt'
+[1.846s] running build_ext
+[1.847s] Creating /home/santosh/agri_rover_ws/install/agri_perception/lib/python3.12/site-packages/agri-perception.egg-link (link to .)
+[1.847s] Installing row_detect script to /home/santosh/agri_rover_ws/install/agri_perception/lib/agri_perception
+[1.848s] 
+[1.848s] Installed /home/santosh/agri_rover_ws/build/agri_perception
+[1.906s] Invoked command in '/home/santosh/agri_rover_ws/build/agri_perception' returned '0': DEBUGINFOD_URLS=https://debuginfod.ubuntu.com PYTHONPATH=/home/santosh/agri_rover_ws/build/agri_perception/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/santosh/agri_rover_ws/install/agri_perception/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/santosh/agri_rover_ws/build/agri_perception/build --no-deps

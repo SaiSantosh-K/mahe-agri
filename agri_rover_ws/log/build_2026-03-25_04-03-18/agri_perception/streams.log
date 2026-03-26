@@ -1,0 +1,20 @@
+[1.308s] Invoking command in '/home/santosh/agri_rover_ws/src/agri_perception': DEBUGINFOD_URLS=https://debuginfod.ubuntu.com PYTHONPATH=/home/santosh/agri_rover_ws/build/agri_perception/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/santosh/agri_rover_ws/install/agri_perception/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/agri_perception build --build-base /home/santosh/agri_rover_ws/build/agri_perception/build install --record /home/santosh/agri_rover_ws/build/agri_perception/install.log --single-version-externally-managed install_data
+[1.531s] running egg_info
+[1.548s] writing ../../build/agri_perception/agri_perception.egg-info/PKG-INFO
+[1.548s] writing dependency_links to ../../build/agri_perception/agri_perception.egg-info/dependency_links.txt
+[1.549s] writing requirements to ../../build/agri_perception/agri_perception.egg-info/requires.txt
+[1.549s] writing top-level names to ../../build/agri_perception/agri_perception.egg-info/top_level.txt
+[1.583s] reading manifest file '../../build/agri_perception/agri_perception.egg-info/SOURCES.txt'
+[1.583s] adding license file 'LICENSE'
+[1.584s] writing manifest file '../../build/agri_perception/agri_perception.egg-info/SOURCES.txt'
+[1.584s] running build
+[1.584s] running build_py
+[1.584s] running install
+[1.589s] running install_lib
+[1.606s] running install_data
+[1.607s] running install_egg_info
+[1.624s] removing '/home/santosh/agri_rover_ws/install/agri_perception/lib/python3.12/site-packages/agri_perception-0.0.0-py3.12.egg-info' (and everything under it)
+[1.625s] Copying ../../build/agri_perception/agri_perception.egg-info to /home/santosh/agri_rover_ws/install/agri_perception/lib/python3.12/site-packages/agri_perception-0.0.0-py3.12.egg-info
+[1.625s] running install_scripts
+[1.741s] writing list of installed files to '/home/santosh/agri_rover_ws/build/agri_perception/install.log'
+[1.782s] Invoked command in '/home/santosh/agri_rover_ws/src/agri_perception' returned '0': DEBUGINFOD_URLS=https://debuginfod.ubuntu.com PYTHONPATH=/home/santosh/agri_rover_ws/build/agri_perception/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/santosh/agri_rover_ws/install/agri_perception/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py egg_info --egg-base ../../build/agri_perception build --build-base /home/santosh/agri_rover_ws/build/agri_perception/build install --record /home/santosh/agri_rover_ws/build/agri_perception/install.log --single-version-externally-managed install_data

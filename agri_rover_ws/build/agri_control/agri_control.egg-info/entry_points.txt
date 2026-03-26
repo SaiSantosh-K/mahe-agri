@@ -1,0 +1,2 @@
+[console_scripts]
+velocity_arbiter = agri_control.velocity_arbiter_node:main

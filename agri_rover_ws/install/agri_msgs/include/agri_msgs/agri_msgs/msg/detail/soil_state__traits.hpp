@@ -1,0 +1,1 @@
+/home/santosh/agri_rover_ws/build/agri_msgs/rosidl_generator_cpp/agri_msgs/msg/detail/soil_state__traits.hpp

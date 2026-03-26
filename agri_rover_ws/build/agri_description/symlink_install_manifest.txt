@@ -1,0 +1,16 @@
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/urdf/agri_rover.urdf.xacro
+/home/santosh/agri_rover_ws/install/agri_description/share/ament_index/resource_index/package_run_dependencies/agri_description
+/home/santosh/agri_rover_ws/install/agri_description/share/ament_index/resource_index/parent_prefix_path/agri_description
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/environment/ament_prefix_path.sh
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/environment/ament_prefix_path.dsv
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/environment/path.sh
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/environment/path.dsv
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/local_setup.bash
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/local_setup.sh
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/local_setup.zsh
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/local_setup.dsv
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/package.dsv
+/home/santosh/agri_rover_ws/install/agri_description/share/ament_index/resource_index/packages/agri_description
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/cmake/agri_descriptionConfig.cmake
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/cmake/agri_descriptionConfig-version.cmake
+/home/santosh/agri_rover_ws/install/agri_description/share/agri_description/package.xml

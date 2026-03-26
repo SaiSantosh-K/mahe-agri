@@ -1,0 +1,2 @@
+[console_scripts]
+row_detect = agri_perception.row_detect_node:main

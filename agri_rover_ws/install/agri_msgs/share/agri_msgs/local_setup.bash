@@ -1,0 +1,1 @@
+/home/santosh/agri_rover_ws/build/agri_msgs/ament_cmake_environment_hooks/local_setup.bash
