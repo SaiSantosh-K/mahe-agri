@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agri Rover — Gazebo Simulation Setup Guide</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg:      #080e0a;
+  --bg2:     #0f1a11;
+  --bg3:     #141f16;
+  --card:    #192a1c;
+  --border:  #243d28;
+  --green:   #4ade80;
+  --green2:  #22c55e;
+  --green3:  #16a34a;
+  --green4:  #15803d;
+  --amber:   #fbbf24;
+  --red:     #f87171;
+  --blue:    #60a5fa;
+  --purple:  #c084fc;
+  --teal:    #2dd4bf;
+  --orange:  #fb923c;
+  --text:    #e2f0e4;
+  --text2:   #8fa88a;
+  --text3:   #556658;
+  --mono:    'JetBrains Mono', monospace;
+  --sans:    'Inter', sans-serif;
+  --disp:    'Syne', sans-serif;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--text); font-family:var(--sans); font-size:13px; line-height:1.6; }
+
+/* ── HEADER ── */
+header {
+  background: linear-gradient(135deg,#0a160c,#162019,#0a150c);
+  border-bottom:2px solid var(--green4);
+  padding:24px 36px 20px;
+  display:flex; align-items:center; gap:18px;
+  position:sticky; top:0; z-index:200;
+}
+.logo { width:42px;height:42px;background:var(--green4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0; }
+header h1 { font-family:var(--disp);font-size:18px;font-weight:800;color:var(--green); }
+header p  { color:var(--text2);font-size:11px;margin-top:1px; }
+.badge { background:var(--green4);color:#fff;font-family:var(--mono);font-size:9px;padding:2px 8px;border-radius:10px;margin-left:10px; }
+
+/* ── PROGRESS BAR ── */
+.progress-wrap {
+  background:var(--bg2);border-bottom:1px solid var(--border);
+  padding:12px 36px; display:flex; gap:6px; align-items:center; overflow-x:auto;
+}
+.prog-step {
+  display:flex;align-items:center;gap:5px;cursor:pointer;padding:4px 10px;
+  border-radius:20px;border:1px solid transparent;transition:all .15s;white-space:nowrap;
+  font-family:var(--mono);font-size:10px;color:var(--text2);
+}
+.prog-step:hover { background:var(--bg3);border-color:var(--border);color:var(--text); }
+.prog-step.active { background:var(--green4);border-color:var(--green2);color:#fff; }
+.prog-step.done .dot { background:var(--green2); }
+.dot { width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .2s; }
+
+/* ── LAYOUT ── */
+.layout { display:flex; min-height:calc(100vh - 120px); }
+
+/* sidebar */
+.sidebar {
+  width:240px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);
+  padding:20px 0;position:sticky;top:88px;height:calc(100vh - 88px);overflow-y:auto;
+}
+.sb-section { padding:6px 20px 4px;font-size:9px;font-family:var(--mono);color:var(--text3);letter-spacing:.5px;text-transform:uppercase;margin-top:12px; }
+.sb-link {
+  display:block;padding:7px 20px;font-size:11px;color:var(--text2);cursor:pointer;
+  border-left:2px solid transparent;transition:all .12s;
+}
+.sb-link:hover { color:var(--text);background:var(--bg3); }
+.sb-link.active { color:var(--green);border-left-color:var(--green2);background:rgba(34,197,94,.07); }
+
+/* main */
+.main { flex:1;padding:32px 40px;max-width:960px; }
+
+/* ── STEP CARDS ── */
+.step-group { margin-bottom:48px; }
+.step-header {
+  display:flex;align-items:center;gap:14px;margin-bottom:20px;
+  padding-bottom:12px;border-bottom:2px solid var(--border);
+}
+.step-num {
+  width:40px;height:40px;border-radius:10px;background:var(--green4);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--disp);font-size:16px;font-weight:800;color:#fff;flex-shrink:0;
+}
+.step-title { font-family:var(--disp);font-size:22px;font-weight:800;color:var(--green); }
+.step-sub   { font-size:11px;color:var(--text2);margin-top:2px; }
+.step-time  { margin-left:auto;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font-family:var(--mono);font-size:10px;color:var(--amber);white-space:nowrap; }
+
+/* sub-step */
+.sub-step { margin-bottom:20px; }
+.sub-title { font-size:13px;font-weight:600;color:var(--amber);margin-bottom:8px;display:flex;align-items:center;gap:8px; }
+.sub-title::before { content:'';width:4px;height:16px;background:var(--amber);border-radius:2px; }
+
+/* code block */
+.code-block {
+  background:#050d07;border:1px solid var(--border);border-left:3px solid var(--green2);
+  border-radius:0 8px 8px 0;padding:16px 18px;margin:10px 0;position:relative;
+  font-family:var(--mono);font-size:11px;overflow-x:auto;
+}
+.code-block .comment { color:var(--text3); }
+.code-block .cmd     { color:var(--green); }
+.code-block .flag    { color:var(--blue); }
+.code-block .str     { color:var(--amber); }
+.code-block .kw      { color:var(--purple); }
+.code-block .out     { color:var(--text2); }
+.copy-btn {
+  position:absolute;top:8px;right:8px;background:var(--bg3);border:1px solid var(--border);
+  color:var(--text2);font-family:var(--mono);font-size:9px;padding:3px 8px;border-radius:4px;
+  cursor:pointer;transition:all .15s;
+}
+.copy-btn:hover { background:var(--green4);color:#fff;border-color:var(--green2); }
+
+/* info boxes */
+.info  { background:#0d1f10;border-left:3px solid var(--green2);border-radius:0 6px 6px 0;padding:10px 14px;font-size:11px;color:var(--text2);margin:10px 0; }
+.warn  { background:#1f1a0d;border-left:3px solid var(--amber);border-radius:0 6px 6px 0;padding:10px 14px;font-size:11px;color:#fcd34d;margin:10px 0; }
+.error { background:#1f0d0d;border-left:3px solid var(--red);border-radius:0 6px 6px 0;padding:10px 14px;font-size:11px;color:#fca5a5;margin:10px 0; }
+.tip   { background:#0d1520;border-left:3px solid var(--blue);border-radius:0 6px 6px 0;padding:10px 14px;font-size:11px;color:#93c5fd;margin:10px 0; }
+
+/* file tree */
+.file-tree {
+  background:#050d07;border:1px solid var(--border);border-radius:8px;padding:14px 18px;
+  font-family:var(--mono);font-size:11px;line-height:2;
+}
+.ft-dir  { color:var(--blue); }
+.ft-file { color:var(--text); }
+.ft-py   { color:var(--green); }
+.ft-xml  { color:var(--amber); }
+.ft-yaml { color:var(--purple); }
+.ft-sdf  { color:var(--teal); }
+.ft-note { color:var(--text3); }
+
+/* check list */
+.checklist { list-style:none;margin:8px 0; }
+.checklist li { display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:12px;border-bottom:1px solid var(--border); }
+.checklist li:last-child { border:none; }
+.check-box { width:16px;height:16px;border:1.5px solid var(--green2);border-radius:4px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:2px; }
+.check-box.checked { background:var(--green2);border-color:var(--green2); }
+.check-box.checked::after { content:'✓';color:#fff;font-size:10px;font-weight:700; }
+
+/* inline code */
+code { background:#0d1f10;color:var(--green);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:10px; }
+
+/* table */
+.ref-table { width:100%;border-collapse:collapse;font-size:11px;margin:10px 0; }
+.ref-table th { background:#0d1f10;color:var(--green);padding:8px 12px;text-align:left;border-bottom:2px solid var(--green4);font-size:10px;text-transform:uppercase;letter-spacing:.3px; }
+.ref-table td { padding:7px 12px;border-bottom:1px solid var(--border);vertical-align:top; }
+.ref-table tr:hover td { background:rgba(74,222,128,.03); }
+
+p { margin:8px 0;color:var(--text2);font-size:12px;line-height:1.7; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🌾</div>
+  <div>
+    <h1>Agri Rover — Gazebo Simulation Setup Guide <span class="badge">ROS2 Humble + Gazebo Fortress</span></h1>
+    <p>Complete step-by-step guide · Ubuntu 22.04 LTS · From bare OS to full farm simulation · ~4–6 hours</p>
+  </div>
+</header>
+
+<div class="progress-wrap">
+  <div class="prog-step active" onclick="scrollTo('s1')"><div class="dot"></div>1. System Prep</div>
+  <div class="prog-step" onclick="scrollTo('s2')"><div class="dot"></div>2. ROS2 Install</div>
+  <div class="prog-step" onclick="scrollTo('s3')"><div class="dot"></div>3. Gazebo Install</div>
+  <div class="prog-step" onclick="scrollTo('s4')"><div class="dot"></div>4. ROS-Gazebo Bridge</div>
+  <div class="prog-step" onclick="scrollTo('s5')"><div class="dot"></div>5. Workspace Setup</div>
+  <div class="prog-step" onclick="scrollTo('s6')"><div class="dot"></div>6. URDF Robot Model</div>
+  <div class="prog-step" onclick="scrollTo('s7')"><div class="dot"></div>7. Farm World SDF</div>
+  <div class="prog-step" onclick="scrollTo('s8')"><div class="dot"></div>8. ROS2 Nodes</div>
+  <div class="prog-step" onclick="scrollTo('s9')"><div class="dot"></div>9. Launch Files</div>
+  <div class="prog-step" onclick="scrollTo('s10')"><div class="dot"></div>10. Run & Verify</div>
+</div>
+
+<div class="layout">
+<div class="sidebar">
+  <div class="sb-section">Prerequisites</div>
+  <div class="sb-link active" onclick="scrollTo('s1')">① System Preparation</div>
+  <div class="sb-link" onclick="scrollTo('s2')">② ROS2 Humble</div>
+  <div class="sb-link" onclick="scrollTo('s3')">③ Gazebo Fortress</div>
+  <div class="sb-link" onclick="scrollTo('s4')">④ ROS-Gazebo Bridge</div>
+  <div class="sb-section">Project Setup</div>
+  <div class="sb-link" onclick="scrollTo('s5')">⑤ Workspace & Packages</div>
+  <div class="sb-link" onclick="scrollTo('s6')">⑥ URDF Robot Model</div>
+  <div class="sb-link" onclick="scrollTo('s7')">⑦ Farm World SDF</div>
+  <div class="sb-section">Code & Launch</div>
+  <div class="sb-link" onclick="scrollTo('s8')">⑧ ROS2 Nodes</div>
+  <div class="sb-link" onclick="scrollTo('s9')">⑨ Launch Files</div>
+  <div class="sb-link" onclick="scrollTo('s10')">⑩ Run & Verify</div>
+  <div class="sb-section">Reference</div>
+  <div class="sb-link" onclick="scrollTo('s11')">⑪ Troubleshooting</div>
+  <div class="sb-link" onclick="scrollTo('s12')">⑫ Checklist</div>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- STEP 1: SYSTEM PREP -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s1">
+  <div class="step-header">
+    <div class="step-num">1</div>
+    <div><div class="step-title">System Preparation</div><div class="step-sub">Ubuntu 22.04 LTS · System dependencies · Environment variables</div></div>
+    <div class="step-time">⏱ ~20 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">1.1 Verify Ubuntu Version</div>
+    <p>ROS2 Humble requires exactly <strong>Ubuntu 22.04 LTS (Jammy Jellyfish)</strong>. Do not use Ubuntu 24.04 — it is not yet compatible with stable ROS2 Humble binary packages.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Check your Ubuntu version — must show 22.04</span>
+<span class="cmd">lsb_release -a</span>
+<span class="out"># Expected output:
+# Distributor ID: Ubuntu
+# Description:    Ubuntu 22.04.x LTS
+# Release:        22.04
+# Codename:       jammy</span></div>
+    <div class="warn">⚠ If you're on Ubuntu 24.04 or another version, either reinstall Ubuntu 22.04 or use a Docker container (see tip below).</div>
+    <div class="tip">💡 Running on Windows or macOS? Use WSL2 (Windows) or UTM (Mac M1/M2) with Ubuntu 22.04. For Jetson Nano, skip this step — JetPack uses Ubuntu 18.04/20.04 and ROS2 must be built from source.</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">1.2 Update System and Install Core Dependencies</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Update package lists and upgrade existing packages</span>
+<span class="cmd">sudo apt update && sudo apt upgrade -y</span>
+
+<span class="comment"># Install required tools</span>
+<span class="cmd">sudo apt install -y \
+  curl \
+  wget \
+  gnupg2 \
+  lsb-release \
+  software-properties-common \
+  apt-transport-https \
+  build-essential \
+  git \
+  python3-pip \
+  python3-colcon-common-extensions \
+  python3-rosdep \
+  python3-vcstool \
+  cmake \
+  libeigen3-dev \
+  libyaml-cpp-dev \
+  libopencv-dev</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">1.3 Enable Universe Repository</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Enable Ubuntu Universe repository (required for ROS2)</span>
+<span class="cmd">sudo add-apt-repository universe
+sudo apt update</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">1.4 Install GPU Drivers (if using dedicated GPU for simulation)</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Check if you have a GPU</span>
+<span class="cmd">lspci | grep -i nvidia</span>
+
+<span class="comment"># Install NVIDIA drivers if present (replace 535 with your driver version)</span>
+<span class="cmd">sudo apt install -y nvidia-driver-535
+sudo reboot</span>
+
+<span class="comment"># After reboot — verify GPU is detected</span>
+<span class="cmd">nvidia-smi</span>
+<span class="out"># Should show GPU name, driver version, CUDA version</span></div>
+    <div class="info">✓ A GPU is optional for simulation. Gazebo Fortress runs on CPU+OpenGL. GPU acceleration significantly speeds up the YOLOv8 inference node but is not required for the simulation environment itself.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- STEP 2: ROS2 INSTALL -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s2">
+  <div class="step-header">
+    <div class="step-num">2</div>
+    <div><div class="step-title">Install ROS2 Humble</div><div class="step-sub">Official binary install · Desktop-Full · Environment setup</div></div>
+    <div class="step-time">⏱ ~30 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">2.1 Add ROS2 APT Repository</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Add ROS2 GPG key</span>
+<span class="cmd">sudo apt update && sudo apt install curl -y
+export ROS_APT_SOURCE_VERSION=$(curl -s https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest | grep -F "tag_name" | awk -F\" '{print $4}')
+curl -L -o /tmp/ros2-apt-source.deb "https://github.com/ros-infrastructure/ros-apt-source/releases/download/${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
+sudo dpkg -i /tmp/ros2-apt-source.deb</span>
+
+<span class="comment"># Update package list</span>
+<span class="cmd">sudo apt update</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">2.2 Install ROS2 Humble Desktop-Full</div>
+    <p>We install <code>desktop-full</code> which includes RViz2, simulation demos, and all navigation packages needed for this project.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Install ROS2 Humble Desktop-Full (~2.5 GB download)</span>
+<span class="cmd">sudo apt install -y ros-humble-desktop-full</span>
+
+<span class="comment"># Install additional ROS2 packages needed for Agri Rover</span>
+<span class="cmd">sudo apt install -y \
+  ros-humble-nav2-bringup \
+  ros-humble-navigation2 \
+  ros-humble-slam-toolbox \
+  ros-humble-robot-localization \
+  ros-humble-joint-state-publisher \
+  ros-humble-joint-state-publisher-gui \
+  ros-humble-robot-state-publisher \
+  ros-humble-xacro \
+  ros-humble-tf2-tools \
+  ros-humble-tf2-ros \
+  ros-humble-teleop-twist-keyboard \
+  ros-humble-joy \
+  ros-humble-vision-msgs \
+  ros-humble-image-transport \
+  ros-humble-cv-bridge \
+  ros-humble-camera-calibration \
+  ros-humble-apriltag-ros \
+  ros-humble-diagnostic-updater</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">2.3 Setup Environment</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Add ROS2 to bashrc so it loads automatically every terminal</span>
+<span class="cmd">echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
+echo "export ROS_DOMAIN_ID=0" >> ~/.bashrc
+echo "export RMW_IMPLEMENTATION=rmw_fastrtps_cpp" >> ~/.bashrc
+source ~/.bashrc</span>
+
+<span class="comment"># Initialize rosdep</span>
+<span class="cmd">sudo rosdep init
+rosdep update</span>
+
+<span class="comment"># Verify ROS2 installation</span>
+<span class="cmd">ros2 --version</span>
+<span class="out"># Expected: ros2 1.3.x (humble)</span>
+
+<span class="comment"># Quick test — open two terminals:</span>
+<span class="comment"># Terminal 1:</span>
+<span class="cmd">ros2 run demo_nodes_cpp talker</span>
+<span class="comment"># Terminal 2:</span>
+<span class="cmd">ros2 run demo_nodes_py listener</span>
+<span class="out"># Should see "Publishing: Hello World: N" and "I heard: Hello World: N"</span></div>
+    <div class="info">✓ If both talker/listener work, ROS2 is correctly installed. You can Ctrl+C both.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- STEP 3: GAZEBO INSTALL -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s3">
+  <div class="step-header">
+    <div class="step-num">3</div>
+    <div><div class="step-title">Install Gazebo Fortress</div><div class="step-sub">The officially supported Gazebo version for ROS2 Humble</div></div>
+    <div class="step-time">⏱ ~20 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">3.1 Add Gazebo APT Repository</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Add OSRF Gazebo GPG key</span>
+<span class="cmd">sudo wget https://packages.osrfoundation.org/gazebo.gpg \
+  -O /usr/share/keyrings/pkgs-osrf-archive-keyring.gpg</span>
+
+<span class="comment"># Add Gazebo repository</span>
+<span class="cmd">echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/pkgs-osrf-archive-keyring.gpg] \
+  http://packages.osrfoundation.org/gazebo/ubuntu-stable \
+  $(lsb_release -cs) main" | \
+  sudo tee /etc/apt/sources.list.d/gazebo-stable.list > /dev/null</span>
+
+<span class="cmd">sudo apt update</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">3.2 Install Gazebo Fortress</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Install Gazebo Fortress (~1.5 GB)</span>
+<span class="cmd">sudo apt install -y ignition-fortress</span>
+
+<span class="comment"># Verify Gazebo installation</span>
+<span class="cmd">ign gazebo --version</span>
+<span class="out"># Expected: Ignition Gazebo, version 6.x.x</span>
+
+<span class="comment"># Test Gazebo launches correctly</span>
+<span class="cmd">ign gazebo shapes.sdf</span>
+<span class="out"># Gazebo window should open showing basic shapes (sphere, box, cylinder)</span></div>
+    <div class="warn">⚠ In Gazebo Fortress, the command is <code>ign gazebo</code> (not <code>gazebo</code> or <code>gz sim</code>). The naming changed across versions — always use <code>ign</code> prefix for Fortress.</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">3.3 Install ROS2–Gazebo Bridge Packages</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Install the official ROS2 ↔ Gazebo Fortress bridge</span>
+<span class="cmd">sudo apt install -y \
+  ros-humble-ros-ign-bridge \
+  ros-humble-ros-ign-gazebo \
+  ros-humble-ros-ign-image \
+  ros-humble-ign-ros2-control</span>
+
+<span class="comment"># Verify bridge package is found</span>
+<span class="cmd">ros2 pkg list | grep ros_ign</span>
+<span class="out"># Should list: ros_ign_bridge, ros_ign_gazebo, ros_ign_image</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- STEP 4: ROS-GAZEBO BRIDGE -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s4">
+  <div class="step-header">
+    <div class="step-num">4</div>
+    <div><div class="step-title">Verify ROS–Gazebo Bridge</div><div class="step-sub">Test bidirectional topic bridging between ROS2 and Gazebo</div></div>
+    <div class="step-time">⏱ ~10 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">4.1 Bridge Test — Differential Drive Demo</div>
+    <p>This test spawns a simple diff-drive robot in Gazebo and verifies that ROS2 can send velocity commands and receive odometry back.</p>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Terminal 1: Launch Gazebo with diff-drive demo world</span>
+<span class="cmd">source /opt/ros/humble/setup.bash
+ign gazebo -v4 -r diff_drive.sdf</span>
+
+<span class="comment"># Terminal 2: Start the ROS-Gazebo bridge</span>
+<span class="cmd">source /opt/ros/humble/setup.bash
+ros2 run ros_ign_bridge parameter_bridge \
+  /model/vehicle_blue/cmd_vel@geometry_msgs/msg/Twist]ignition.msgs.Twist \
+  /model/vehicle_blue/odometry@nav_msgs/msg/Odometry[ignition.msgs.Odometry</span>
+
+<span class="comment"># Terminal 3: Send a test velocity command</span>
+<span class="cmd">source /opt/ros/humble/setup.bash
+ros2 topic pub /model/vehicle_blue/cmd_vel geometry_msgs/msg/Twist \
+  "{linear: {x: 0.5}, angular: {z: 0.2}}"</span>
+<span class="out"># Robot in Gazebo should start moving forward and turning</span></div>
+    <div class="info">✓ If the robot moves in Gazebo when you publish the topic, the ROS–Gazebo bridge is working correctly. This confirms the full pipeline for the Agri Rover simulation.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- STEP 5: WORKSPACE SETUP -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s5">
+  <div class="step-header">
+    <div class="step-num">5</div>
+    <div><div class="step-title">Create Agri Rover Workspace</div><div class="step-sub">ROS2 colcon workspace · Package structure · Custom message types</div></div>
+    <div class="step-time">⏱ ~30 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">5.1 Create Workspace and Package Structure</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Create the ROS2 workspace</span>
+<span class="cmd">mkdir -p ~/agri_rover_ws/src
+cd ~/agri_rover_ws/src</span>
+
+<span class="comment"># Create all six packages for the Agri Rover project</span>
+<span class="cmd">ros2 pkg create --build-type ament_python agri_msgs
+ros2 pkg create --build-type ament_python agri_perception
+ros2 pkg create --build-type ament_python agri_decision
+ros2 pkg create --build-type ament_python agri_control
+ros2 pkg create --build-type ament_cmake  agri_description
+ros2 pkg create --build-type ament_cmake  agri_simulation</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">5.2 Expected Directory Structure</div>
+    <div class="file-tree">
+<span class="ft-dir">~/agri_rover_ws/</span>
+├── <span class="ft-dir">src/</span>
+│   ├── <span class="ft-dir">agri_msgs/</span>              <span class="ft-note"># Custom ROS2 message + service types</span>
+│   │   ├── <span class="ft-dir">msg/</span>
+│   │   │   ├── <span class="ft-yaml">SoilState.msg</span>
+│   │   │   ├── <span class="ft-yaml">WeatherForecast.msg</span>
+│   │   │   ├── <span class="ft-yaml">IrrigationCmd.msg</span>
+│   │   │   ├── <span class="ft-yaml">ValveState.msg</span>
+│   │   │   └── <span class="ft-yaml">FarmerAlert.msg</span>
+│   │   ├── <span class="ft-dir">srv/</span>
+│   │   │   ├── <span class="ft-yaml">SetIrrigationZone.srv</span>
+│   │   │   └── <span class="ft-yaml">GotoZone.srv</span>
+│   │   └── <span class="ft-xml">CMakeLists.txt</span>
+│   ├── <span class="ft-dir">agri_description/</span>           <span class="ft-note"># URDF robot model + meshes</span>
+│   │   ├── <span class="ft-dir">urdf/</span>
+│   │   │   └── <span class="ft-xml">agri_rover.urdf.xacro</span>
+│   │   ├── <span class="ft-dir">meshes/</span>
+│   │   └── <span class="ft-dir">rviz/</span>
+│   ├── <span class="ft-dir">agri_simulation/</span>            <span class="ft-note"># Gazebo world + launch files</span>
+│   │   ├── <span class="ft-dir">worlds/</span>
+│   │   │   └── <span class="ft-sdf">farm_world.sdf</span>
+│   │   ├── <span class="ft-dir">models/</span>
+│   │   │   ├── <span class="ft-dir">crop_row/</span>
+│   │   │   ├── <span class="ft-dir">apriltag_marker/</span>
+│   │   │   └── <span class="ft-dir">water_zone/</span>
+│   │   └── <span class="ft-dir">launch/</span>
+│   │       └── <span class="ft-py">agri_sim.launch.py</span>
+│   ├── <span class="ft-dir">agri_perception/</span>            <span class="ft-note"># Vision + sensor ROS2 nodes</span>
+│   │   ├── <span class="ft-dir">agri_perception/</span>
+│   │   │   ├── <span class="ft-py">camera_driver_node.py</span>
+│   │   │   ├── <span class="ft-py">trt_inference_node.py</span>
+│   │   │   ├── <span class="ft-py">ndvi_node.py</span>
+│   │   │   ├── <span class="ft-py">row_detect_node.py</span>
+│   │   │   └── <span class="ft-py">flood_detect_node.py</span>
+│   │   └── <span class="ft-dir">config/</span>
+│   │       └── <span class="ft-yaml">perception_params.yaml</span>
+│   ├── <span class="ft-dir">agri_decision/</span>              <span class="ft-note"># Decision engine + sensor fusion</span>
+│   │   └── <span class="ft-dir">agri_decision/</span>
+│   │       ├── <span class="ft-py">decision_engine_node.py</span>
+│   │       ├── <span class="ft-py">sensor_poller_node.py</span>
+│   │       └── <span class="ft-py">weather_cache_node.py</span>
+│   └── <span class="ft-dir">agri_control/</span>               <span class="ft-note"># Navigation + valve control</span>
+│       └── <span class="ft-dir">agri_control/</span>
+│           ├── <span class="ft-py">velocity_arbiter_node.py</span>
+│           ├── <span class="ft-py">serial_bridge_node.py</span>
+│           ├── <span class="ft-py">valve_control_node.py</span>
+│           └── <span class="ft-py">safety_monitor_node.py</span>
+└── <span class="ft-dir">install/ build/ log/</span>        <span class="ft-note"># Generated by colcon build</span>
+    </div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">5.3 Define Custom Message Types</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Create SoilState.msg</span>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_msgs/msg/SoilState.msg << 'EOF'
+std_msgs/Header header
+float32[4] moisture        # zones 1-4, range 0.0-1.0
+float32 nitrogen           # mg/kg
+float32 phosphorus         # mg/kg
+float32 potassium          # mg/kg
+float32 temperature        # degrees Celsius
+float32 humidity           # relative humidity %
+bool    rain_detected
+bool[4] sensor_valid       # true if sensor reading is valid
+EOF</span>
+
+<span class="comment"># Create IrrigationCmd.msg</span>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_msgs/msg/IrrigationCmd.msg << 'EOF'
+std_msgs/Header header
+int32   zone_id            # 1-4
+bool    valve_open
+float32 flow_duration_sec  # how long to keep valve open
+float32 deficit_mm         # computed water deficit
+string  trigger_reason     # "soil_moisture"|"ndvi"|"schedule"
+EOF</span>
+
+<span class="comment"># Create WeatherForecast.msg</span>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_msgs/msg/WeatherForecast.msg << 'EOF'
+std_msgs/Header header
+float32 rain_mm_24h
+float32 rain_mm_48h
+float32 temperature_max
+float32 temperature_min
+float32 humidity_forecast
+float32 wind_speed
+bool    cache_is_fresh      # false if >24h old
+EOF</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">5.4 Update CMakeLists.txt for agri_msgs</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_msgs/CMakeLists.txt << 'EOF'
+cmake_minimum_required(VERSION 3.8)
+project(agri_msgs)
+
+find_package(ament_cmake REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/SoilState.msg"
+  "msg/WeatherForecast.msg"
+  "msg/IrrigationCmd.msg"
+  "msg/ValveState.msg"
+  "msg/FarmerAlert.msg"
+  "srv/SetIrrigationZone.srv"
+  "srv/GotoZone.srv"
+  DEPENDENCIES std_msgs geometry_msgs
+)
+
+ament_package()
+EOF</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- STEP 6: URDF ROBOT MODEL -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s6">
+  <div class="step-header">
+    <div class="step-num">6</div>
+    <div><div class="step-title">URDF Robot Model</div><div class="step-sub">Xacro URDF for differential-drive rover · Camera links · Sensor plugins</div></div>
+    <div class="step-time">⏱ ~45 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">6.1 Create the Rover URDF (Xacro)</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_description/urdf/agri_rover.urdf.xacro << 'XEOF'
+&lt;?xml version="1.0"?&gt;
+&lt;robot name="agri_rover" xmlns:xacro="http://www.ros.org/wiki/xacro"&gt;
+
+  &lt;!-- ── Parameters ── --&gt;
+  &lt;xacro:property name="base_length" value="0.45"/&gt;
+  &lt;xacro:property name="base_width"  value="0.35"/&gt;
+  &lt;xacro:property name="base_height" value="0.12"/&gt;
+  &lt;xacro:property name="wheel_radius" value="0.065"/&gt;
+  &lt;xacro:property name="wheel_width"  value="0.04"/&gt;
+  &lt;xacro:property name="wheelbase"    value="0.28"/&gt;
+
+  &lt;!-- ── Materials ── --&gt;
+  &lt;material name="green"&gt;&lt;color rgba="0.2 0.6 0.2 1.0"/&gt;&lt;/material&gt;
+  &lt;material name="dark"&gt;&lt;color rgba="0.15 0.15 0.15 1.0"/&gt;&lt;/material&gt;
+  &lt;material name="gray"&gt;&lt;color rgba="0.5 0.5 0.5 1.0"/&gt;&lt;/material&gt;
+
+  &lt;!-- ── Base Link ── --&gt;
+  &lt;link name="base_link"&gt;
+    &lt;visual&gt;
+      &lt;geometry&gt;&lt;box size="${base_length} ${base_width} ${base_height}"/&gt;&lt;/geometry&gt;
+      &lt;material name="green"/&gt;
+    &lt;/visual&gt;
+    &lt;collision&gt;
+      &lt;geometry&gt;&lt;box size="${base_length} ${base_width} ${base_height}"/&gt;&lt;/geometry&gt;
+    &lt;/collision&gt;
+    &lt;inertial&gt;
+      &lt;mass value="4.0"/&gt;
+      &lt;inertia ixx="0.05" iyy="0.08" izz="0.10" ixy="0" ixz="0" iyz="0"/&gt;
+    &lt;/inertial&gt;
+  &lt;/link&gt;
+
+  &lt;!-- ── Wheel Macro ── --&gt;
+  &lt;xacro:macro name="wheel" params="name x y"&gt;
+    &lt;link name="${name}_wheel"&gt;
+      &lt;visual&gt;
+        &lt;geometry&gt;&lt;cylinder radius="${wheel_radius}" length="${wheel_width}"/&gt;&lt;/geometry&gt;
+        &lt;material name="dark"/&gt;
+      &lt;/visual&gt;
+      &lt;collision&gt;
+        &lt;geometry&gt;&lt;cylinder radius="${wheel_radius}" length="${wheel_width}"/&gt;&lt;/geometry&gt;
+      &lt;/collision&gt;
+      &lt;inertial&gt;
+        &lt;mass value="0.5"/&gt;
+        &lt;inertia ixx="0.001" iyy="0.001" izz="0.002" ixy="0" ixz="0" iyz="0"/&gt;
+      &lt;/inertial&gt;
+    &lt;/link&gt;
+    &lt;joint name="${name}_wheel_joint" type="continuous"&gt;
+      &lt;parent link="base_link"/&gt;
+      &lt;child  link="${name}_wheel"/&gt;
+      &lt;origin xyz="${x} ${y} -0.04" rpy="${pi/2} 0 0"/&gt;
+      &lt;axis xyz="0 0 1"/&gt;
+    &lt;/joint&gt;
+  &lt;/xacro:macro&gt;
+
+  &lt;xacro:wheel name="front_left"  x=" 0.12" y=" 0.175"/&gt;
+  &lt;xacro:wheel name="front_right" x=" 0.12" y="-0.175"/&gt;
+  &lt;xacro:wheel name="rear_left"   x="-0.12" y=" 0.175"/&gt;
+  &lt;xacro:wheel name="rear_right"  x="-0.12" y="-0.175"/&gt;
+
+  &lt;!-- ── RGB Camera Link ── --&gt;
+  &lt;link name="rgb_camera_link"&gt;
+    &lt;visual&gt;
+      &lt;geometry&gt;&lt;box size="0.03 0.03 0.02"/&gt;&lt;/geometry&gt;
+      &lt;material name="gray"/&gt;
+    &lt;/visual&gt;
+  &lt;/link&gt;
+  &lt;joint name="rgb_camera_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child  link="rgb_camera_link"/&gt;
+    &lt;origin xyz="0.20 0 0.10" rpy="0 0.785 0"/&gt;
+  &lt;/joint&gt;
+
+  &lt;!-- ── NoIR Camera Link ── --&gt;
+  &lt;link name="nir_camera_link"&gt;
+    &lt;visual&gt;
+      &lt;geometry&gt;&lt;box size="0.03 0.03 0.02"/&gt;&lt;/geometry&gt;
+      &lt;material name="dark"/&gt;
+    &lt;/visual&gt;
+  &lt;/link&gt;
+  &lt;joint name="nir_camera_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child  link="nir_camera_link"/&gt;
+    &lt;origin xyz="0.0 0 0.15" rpy="0 1.5708 0"/&gt;
+  &lt;/joint&gt;
+
+  &lt;!-- ── GPS Link ── --&gt;
+  &lt;link name="gps_link"/&gt;
+  &lt;joint name="gps_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child  link="gps_link"/&gt;
+    &lt;origin xyz="0 0 0.15" rpy="0 0 0"/&gt;
+  &lt;/joint&gt;
+
+  &lt;!-- ── IMU Link ── --&gt;
+  &lt;link name="imu_link"/&gt;
+  &lt;joint name="imu_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;
+    &lt;child  link="imu_link"/&gt;
+    &lt;origin xyz="0 0 0.06" rpy="0 0 0"/&gt;
+  &lt;/joint&gt;
+
+  &lt;!-- ── Gazebo Plugins ── --&gt;
+  &lt;gazebo&gt;
+    &lt;!-- Differential drive plugin --&gt;
+    &lt;plugin name="ignition::gazebo::systems::DiffDrive"
+            filename="ignition-gazebo-diff-drive-system"&gt;
+      &lt;left_joint&gt;front_left_wheel_joint&lt;/left_joint&gt;
+      &lt;left_joint&gt;rear_left_wheel_joint&lt;/left_joint&gt;
+      &lt;right_joint&gt;front_right_wheel_joint&lt;/right_joint&gt;
+      &lt;right_joint&gt;rear_right_wheel_joint&lt;/right_joint&gt;
+      &lt;wheel_separation&gt;0.35&lt;/wheel_separation&gt;
+      &lt;wheel_radius&gt;0.065&lt;/wheel_radius&gt;
+      &lt;topic&gt;/cmd_vel&lt;/topic&gt;
+      &lt;odom_topic&gt;/odom&lt;/odom_topic&gt;
+      &lt;frame_id&gt;odom&lt;/frame_id&gt;
+      &lt;child_frame_id&gt;base_link&lt;/child_frame_id&gt;
+      &lt;max_linear_acceleration&gt;1.0&lt;/max_linear_acceleration&gt;
+    &lt;/plugin&gt;
+
+    &lt;!-- GPS/NavSat plugin --&gt;
+    &lt;plugin name="ignition::gazebo::systems::NavSat"
+            filename="ignition-gazebo-navsat-system"&gt;
+      &lt;link_name&gt;gps_link&lt;/link_name&gt;
+    &lt;/plugin&gt;
+
+    &lt;!-- IMU plugin --&gt;
+    &lt;plugin name="ignition::gazebo::systems::Imu"
+            filename="ignition-gazebo-imu-system"&gt;
+    &lt;/plugin&gt;
+  &lt;/gazebo&gt;
+
+  &lt;!-- RGB Camera Gazebo plugin --&gt;
+  &lt;gazebo reference="rgb_camera_link"&gt;
+    &lt;sensor type="camera" name="rgb_camera"&gt;
+      &lt;update_rate&gt;30&lt;/update_rate&gt;
+      &lt;camera&gt;
+        &lt;horizontal_fov&gt;1.3962634&lt;/horizontal_fov&gt;
+        &lt;image&gt;&lt;width&gt;640&lt;/width&gt;&lt;height&gt;480&lt;/height&gt;&lt;format&gt;R8G8B8&lt;/format&gt;&lt;/image&gt;
+        &lt;clip&gt;&lt;near&gt;0.1&lt;/near&gt;&lt;far&gt;20&lt;/far&gt;&lt;/clip&gt;
+      &lt;/camera&gt;
+      &lt;plugin name="rgb_camera_plugin" filename="libgazebo_ros_camera.so"&gt;
+        &lt;ros&gt;&lt;remapping&gt;image_raw:=/camera/rgb/image_raw&lt;/remapping&gt;&lt;/ros&gt;
+      &lt;/plugin&gt;
+    &lt;/sensor&gt;
+  &lt;/gazebo&gt;
+
+&lt;/robot&gt;
+XEOF</span></div>
+    <div class="info">✓ This URDF includes all required links: base chassis, 4 wheels, RGB camera, NIR camera, GPS, and IMU. The Gazebo diff-drive plugin automatically publishes /odom and subscribes to /cmd_vel.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- STEP 7: FARM WORLD SDF -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s7">
+  <div class="step-header">
+    <div class="step-num">7</div>
+    <div><div class="step-title">Farm World SDF</div><div class="step-sub">Crop rows · Zone markers · Soil patches · Lighting · Ground plane</div></div>
+    <div class="step-time">⏱ ~60 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">7.1 Create the Farm World SDF File</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="cmd">mkdir -p ~/agri_rover_ws/src/agri_simulation/worlds
+cat > ~/agri_rover_ws/src/agri_simulation/worlds/farm_world.sdf << 'EOF'
+&lt;?xml version="1.0"?&gt;
+&lt;sdf version="1.8"&gt;
+  &lt;world name="farm_world"&gt;
+
+    &lt;!-- ── Physics ── --&gt;
+    &lt;physics name="1ms" type="ignored"&gt;
+      &lt;max_step_size&gt;0.001&lt;/max_step_size&gt;
+      &lt;real_time_factor&gt;1.0&lt;/real_time_factor&gt;
+    &lt;/physics&gt;
+
+    &lt;!-- ── Required Plugins ── --&gt;
+    &lt;plugin filename="ignition-gazebo-physics-system" name="ignition::gazebo::systems::Physics"/&gt;
+    &lt;plugin filename="ignition-gazebo-user-commands-system" name="ignition::gazebo::systems::UserCommands"/&gt;
+    &lt;plugin filename="ignition-gazebo-scene-broadcaster-system" name="ignition::gazebo::systems::SceneBroadcaster"/&gt;
+    &lt;plugin filename="ignition-gazebo-sensors-system" name="ignition::gazebo::systems::Sensors"&gt;
+      &lt;render_engine&gt;ogre2&lt;/render_engine&gt;
+    &lt;/plugin&gt;
+    &lt;plugin filename="ignition-gazebo-navsat-system" name="ignition::gazebo::systems::NavSat"/&gt;
+    &lt;plugin filename="ignition-gazebo-imu-system" name="ignition::gazebo::systems::Imu"/&gt;
+
+    &lt;!-- ── Lighting ── --&gt;
+    &lt;light type="directional" name="sun"&gt;
+      &lt;cast_shadows&gt;true&lt;/cast_shadows&gt;
+      &lt;pose&gt;0 0 10 0 -0.5 0&lt;/pose&gt;
+      &lt;diffuse&gt;1.0 0.95 0.9 1&lt;/diffuse&gt;
+      &lt;specular&gt;0.3 0.3 0.3 1&lt;/specular&gt;
+      &lt;direction&gt;-0.5 0.1 -0.9&lt;/direction&gt;
+      &lt;intensity&gt;0.9&lt;/intensity&gt;
+    &lt;/light&gt;
+    &lt;light type="ambient" name="ambient"&gt;
+      &lt;diffuse&gt;0.5 0.5 0.5 1&lt;/diffuse&gt;
+    &lt;/light&gt;
+
+    &lt;!-- ── Ground Plane (soil texture) ── --&gt;
+    &lt;model name="ground_plane"&gt;
+      &lt;static&gt;true&lt;/static&gt;
+      &lt;link name="link"&gt;
+        &lt;collision name="collision"&gt;
+          &lt;geometry&gt;&lt;plane&gt;&lt;normal&gt;0 0 1&lt;/normal&gt;&lt;size&gt;50 50&lt;/size&gt;&lt;/plane&gt;&lt;/geometry&gt;
+          &lt;surface&gt;&lt;friction&gt;&lt;ode&gt;&lt;mu&gt;0.9&lt;/mu&gt;&lt;mu2&gt;0.9&lt;/mu2&gt;&lt;/ode&gt;&lt;/friction&gt;&lt;/surface&gt;
+        &lt;/collision&gt;
+        &lt;visual name="visual"&gt;
+          &lt;geometry&gt;&lt;plane&gt;&lt;normal&gt;0 0 1&lt;/normal&gt;&lt;size&gt;50 50&lt;/size&gt;&lt;/plane&gt;&lt;/geometry&gt;
+          &lt;material&gt;
+            &lt;ambient&gt;0.35 0.22 0.12 1&lt;/ambient&gt;
+            &lt;diffuse&gt;0.45 0.30 0.18 1&lt;/diffuse&gt;
+          &lt;/material&gt;
+        &lt;/visual&gt;
+      &lt;/link&gt;
+    &lt;/model&gt;
+
+    &lt;!-- ── Crop Row Macro (repeat 8 times) ── --&gt;
+    &lt;!-- Row 1: x=2, y=-1.5 to y=1.5 --&gt;
+    &lt;model name="crop_row_1"&gt;
+      &lt;static&gt;true&lt;/static&gt;
+      &lt;pose&gt;2 0 0 0 0 0&lt;/pose&gt;
+      &lt;link name="link"&gt;
+        &lt;visual name="row_visual"&gt;
+          &lt;geometry&gt;&lt;box size="0.1 4.0 0.3"/&gt;&lt;/geometry&gt;
+          &lt;material&gt;
+            &lt;ambient&gt;0.1 0.5 0.1 1&lt;/ambient&gt;
+            &lt;diffuse&gt;0.15 0.65 0.15 1&lt;/diffuse&gt;
+          &lt;/material&gt;
+        &lt;/visual&gt;
+        &lt;collision name="row_col"&gt;
+          &lt;geometry&gt;&lt;box size="0.1 4.0 0.3"/&gt;&lt;/geometry&gt;
+        &lt;/collision&gt;
+      &lt;/link&gt;
+    &lt;/model&gt;
+
+    &lt;!-- Rows 2-6: spaced 0.35m apart --&gt;
+    &lt;model name="crop_row_2"&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;2.35 0 0 0 0 0&lt;/pose&gt;
+      &lt;link name="link"&gt;&lt;visual name="v"&gt;&lt;geometry&gt;&lt;box size="0.1 4.0 0.3"/&gt;&lt;/geometry&gt;
+      &lt;material&gt;&lt;ambient&gt;0.1 0.5 0.1 1&lt;/ambient&gt;&lt;diffuse&gt;0.15 0.65 0.15 1&lt;/diffuse&gt;&lt;/material&gt;
+      &lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+    &lt;model name="crop_row_3"&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;2.70 0 0 0 0 0&lt;/pose&gt;
+      &lt;link name="link"&gt;&lt;visual name="v"&gt;&lt;geometry&gt;&lt;box size="0.1 4.0 0.3"/&gt;&lt;/geometry&gt;
+      &lt;material&gt;&lt;ambient&gt;0.1 0.5 0.1 1&lt;/ambient&gt;&lt;diffuse&gt;0.15 0.65 0.15 1&lt;/diffuse&gt;&lt;/material&gt;
+      &lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+
+    &lt;!-- ── Zone A Marker (AprilTag visual) ── --&gt;
+    &lt;model name="zone_a_marker"&gt;
+      &lt;static&gt;true&lt;/static&gt;
+      &lt;pose&gt;1.5 -2.2 0.5 0 0 0&lt;/pose&gt;
+      &lt;link name="link"&gt;
+        &lt;visual name="tag_visual"&gt;
+          &lt;geometry&gt;&lt;box size="0.15 0.15 0.01"/&gt;&lt;/geometry&gt;
+          &lt;material&gt;
+            &lt;ambient&gt;0 0 0 1&lt;/ambient&gt;
+            &lt;diffuse&gt;0.1 0.1 0.1 1&lt;/diffuse&gt;
+          &lt;/material&gt;
+        &lt;/visual&gt;
+      &lt;/link&gt;
+    &lt;/model&gt;
+
+    &lt;!-- ── Zone B, C, D markers at different positions ── --&gt;
+    &lt;model name="zone_b_marker"&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;1.5 2.2 0.5 0 0 0&lt;/pose&gt;
+      &lt;link name="link"&gt;&lt;visual name="v"&gt;&lt;geometry&gt;&lt;box size="0.15 0.15 0.01"/&gt;&lt;/geometry&gt;
+      &lt;material&gt;&lt;ambient&gt;0 0 0 1&lt;/ambient&gt;&lt;/material&gt;&lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+    &lt;model name="zone_c_marker"&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;4.0 -2.2 0.5 0 0 0&lt;/pose&gt;
+      &lt;link name="link"&gt;&lt;visual name="v"&gt;&lt;geometry&gt;&lt;box size="0.15 0.15 0.01"/&gt;&lt;/geometry&gt;
+      &lt;material&gt;&lt;ambient&gt;0 0 0 1&lt;/ambient&gt;&lt;/material&gt;&lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+
+    &lt;!-- ── Obstacle Box (test recovery) ── --&gt;
+    &lt;model name="obstacle_box"&gt;
+      &lt;static&gt;true&lt;/static&gt;
+      &lt;pose&gt;3.0 0.5 0.15 0 0 0&lt;/pose&gt;
+      &lt;link name="link"&gt;
+        &lt;visual name="v"&gt;&lt;geometry&gt;&lt;box size="0.3 0.3 0.3"/&gt;&lt;/geometry&gt;
+          &lt;material&gt;&lt;ambient&gt;0.8 0.2 0.1 1&lt;/ambient&gt;&lt;diffuse&gt;0.9 0.3 0.1 1&lt;/diffuse&gt;&lt;/material&gt;&lt;/visual&gt;
+        &lt;collision name="c"&gt;&lt;geometry&gt;&lt;box size="0.3 0.3 0.3"/&gt;&lt;/geometry&gt;&lt;/collision&gt;
+      &lt;/link&gt;
+    &lt;/model&gt;
+
+    &lt;!-- ── Spherical Origin for GPS ── --&gt;
+    &lt;spherical_coordinates&gt;
+      &lt;surface_model&gt;EARTH_WGS84&lt;/surface_model&gt;
+      &lt;latitude_deg&gt;12.9716&lt;/latitude_deg&gt;
+      &lt;longitude_deg&gt;77.5946&lt;/longitude_deg&gt;
+      &lt;elevation&gt;920&lt;/elevation&gt;
+      &lt;heading_deg&gt;0&lt;/heading_deg&gt;
+    &lt;/spherical_coordinates&gt;
+
+  &lt;/world&gt;
+&lt;/sdf&gt;
+EOF</span></div>
+    <div class="info">✓ The GPS coordinates are set to Bengaluru, Karnataka (12.97°N, 77.59°E, 920m elevation) — correct for the Agri Rover's target deployment region.</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- STEP 8: ROS2 NODES -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s8">
+  <div class="step-header">
+    <div class="step-num">8</div>
+    <div><div class="step-title">Core ROS2 Nodes</div><div class="step-sub">Sensor simulator · Row detector · Decision engine · Velocity arbiter</div></div>
+    <div class="step-time">⏱ ~90 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">8.1 Soil Sensor Simulator Node (replaces real hardware in sim)</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_decision/agri_decision/sensor_poller_node.py << 'EOF'
+import rclpy
+from rclpy.node import Node
+from agri_msgs.msg import SoilState
+from std_msgs.msg import Header
+import numpy as np, time
+
+class SensorPollerNode(Node):
+    def __init__(self):
+        super().__init__('sensor_poller_node')
+        # In simulation: publish synthetic sensor data with realistic noise
+        self.pub = self.create_publisher(SoilState, '/sensors/soil_state', 10)
+        self.timer = self.create_timer(1.0, self.publish_soil_state)
+        # Simulate 4 zones with different moisture levels
+        self.base_moisture = [0.45, 0.62, 0.38, 0.71]
+        self.get_logger().info('Sensor poller node started (SIMULATION MODE)')
+
+    def publish_soil_state(self):
+        msg = SoilState()
+        msg.header = Header()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = 'base_link'
+        # Add Gaussian noise to simulate real sensor variance
+        noise = np.random.normal(0, 0.03, 4)
+        msg.moisture = [float(np.clip(m + n, 0.0, 1.0))
+                        for m, n in zip(self.base_moisture, noise)]
+        msg.nitrogen   = float(np.random.normal(180, 15))
+        msg.phosphorus = float(np.random.normal(45, 5))
+        msg.potassium  = float(np.random.normal(220, 20))
+        msg.temperature = float(np.random.normal(28.0, 1.5))
+        msg.humidity    = float(np.random.normal(65.0, 5.0))
+        msg.rain_detected = False
+        msg.sensor_valid  = [True, True, True, True]
+        self.pub.publish(msg)
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = SensorPollerNode()
+    rclpy.spin(node)
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+EOF</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">8.2 Row Detection Node (vision-based lateral control)</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_perception/agri_perception/row_detect_node.py << 'EOF'
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from std_msgs.msg import Float32
+from cv_bridge import CvBridge
+import cv2, numpy as np
+
+class RowDetectNode(Node):
+    def __init__(self):
+        super().__init__('row_detect_node')
+        self.bridge = CvBridge()
+        self.sub = self.create_subscription(
+            Image, '/camera/rgb/image_raw', self.image_cb, 10)
+        self.pub_offset = self.create_publisher(Float32, '/vision/row_offset', 10)
+        self.get_logger().info('Row detection node started')
+
+    def image_cb(self, msg):
+        frame = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+        offset = self.detect_row_offset(frame)
+        out = Float32()
+        out.data = float(offset)
+        self.pub_offset.publish(out)
+
+    def detect_row_offset(self, frame):
+        h, w = frame.shape[:2]
+        # Focus on bottom half of image where crop rows are clearest
+        roi = frame[h//2:, :]
+        # Convert to HSV and threshold for green vegetation
+        hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+        lower_green = np.array([35, 40, 40])
+        upper_green = np.array([85, 255, 255])
+        mask = cv2.inRange(hsv, lower_green, upper_green)
+        # Morphological cleanup
+        kernel = np.ones((5,5), np.uint8)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
+        # Find contours and compute centroid
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL,
+                                        cv2.CHAIN_APPROX_SIMPLE)
+        if not contours:
+            return 0.0  # No row detected — go straight
+        largest = max(contours, key=cv2.contourArea)
+        M = cv2.moments(largest)
+        if M['m00'] == 0:
+            return 0.0
+        cx = int(M['m10'] / M['m00'])
+        # Normalise offset: -1.0 (full left) to +1.0 (full right)
+        offset = (cx - w // 2) / (w // 2)
+        return float(np.clip(offset, -1.0, 1.0))
+
+def main(args=None):
+    rclpy.init(args=args)
+    rclpy.spin(RowDetectNode())
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+EOF</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">8.3 Velocity Arbiter Node (PID row-follower + priority logic)</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_control/agri_control/velocity_arbiter_node.py << 'EOF'
+import rclpy
+from rclpy.node import Node
+from geometry_msgs.msg import Twist
+from std_msgs.msg import Float32, Bool
+
+class VelocityArbiterNode(Node):
+    def __init__(self):
+        super().__init__('velocity_arbiter_node')
+        # Subscriptions
+        self.sub_row    = self.create_subscription(Float32, '/vision/row_offset', self.row_cb, 10)
+        self.sub_nav    = self.create_subscription(Twist, '/navigation/cmd_vel_nav', self.nav_cb, 10)
+        self.sub_estop  = self.create_subscription(Bool, '/e_stop', self.estop_cb, 10)
+        # Publisher
+        self.pub = self.create_publisher(Twist, '/cmd_vel', 10)
+        self.timer = self.create_timer(1.0/30.0, self.publish_cmd_vel)
+        # PID state
+        self.row_offset = 0.0
+        self.nav_cmd    = Twist()
+        self.e_stopped  = False
+        self.row_active = False
+        # PID gains
+        self.Kp, self.Ki, self.Kd = 0.6, 0.02, 0.10
+        self.integral = 0.0
+        self.prev_err = 0.0
+        self.get_logger().info('Velocity arbiter started')
+
+    def row_cb(self, msg):
+        self.row_offset = msg.data
+        self.row_active = abs(msg.data) < 0.95  # valid row signal
+
+    def nav_cb(self, msg):
+        self.nav_cmd = msg
+
+    def estop_cb(self, msg):
+        if msg.data:
+            self.e_stopped = True
+            self.get_logger().warn('E-STOP received — halting all motion')
+
+    def publish_cmd_vel(self):
+        cmd = Twist()
+        if self.e_stopped:
+            self.pub.publish(cmd)  # zero velocity
+            return
+        if self.row_active:
+            # Row-following PID
+            err = self.row_offset
+            self.integral  = max(-0.5, min(0.5, self.integral + err * (1.0/30.0)))
+            derivative      = (err - self.prev_err) * 30.0
+            angular_z       = -(self.Kp*err + self.Ki*self.integral + self.Kd*derivative)
+            self.prev_err   = err
+            cmd.linear.x    = 0.20  # slow scan speed
+            cmd.angular.z   = float(max(-1.0, min(1.0, angular_z)))
+        else:
+            # GPS navigation fallback
+            cmd = self.nav_cmd
+        self.pub.publish(cmd)
+
+def main(args=None):
+    rclpy.init(args=args)
+    rclpy.spin(VelocityArbiterNode())
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+EOF</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">8.4 Update setup.py for all Python packages</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Update agri_control/setup.py entry points</span>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_control/setup.py << 'EOF'
+from setuptools import setup
+
+package_name = 'agri_control'
+
+setup(
+    name=package_name,
+    version='1.0.0',
+    packages=[package_name],
+    install_requires=['setuptools'],
+    zip_safe=True,
+    entry_points={
+        'console_scripts': [
+            'velocity_arbiter = agri_control.velocity_arbiter_node:main',
+            'valve_control    = agri_control.valve_control_node:main',
+            'safety_monitor   = agri_control.safety_monitor_node:main',
+        ],
+    },
+)
+EOF</span>
+
+<span class="comment"># Similarly update agri_perception/setup.py</span>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_perception/setup.py << 'EOF'
+from setuptools import setup
+package_name = 'agri_perception'
+setup(
+    name=package_name, version='1.0.0', packages=[package_name],
+    install_requires=['setuptools'], zip_safe=True,
+    entry_points={'console_scripts': [
+        'row_detect  = agri_perception.row_detect_node:main',
+        'trt_infer   = agri_perception.trt_inference_node:main',
+        'ndvi        = agri_perception.ndvi_node:main',
+    ]},
+)
+EOF</span>
+
+<span class="comment"># And agri_decision/setup.py</span>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_decision/setup.py << 'EOF'
+from setuptools import setup
+package_name = 'agri_decision'
+setup(
+    name=package_name, version='1.0.0', packages=[package_name],
+    install_requires=['setuptools'], zip_safe=True,
+    entry_points={'console_scripts': [
+        'sensor_poller   = agri_decision.sensor_poller_node:main',
+        'weather_cache   = agri_decision.weather_cache_node:main',
+        'decision_engine = agri_decision.decision_engine_node:main',
+    ]},
+)
+EOF</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- STEP 9: LAUNCH FILES -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s9">
+  <div class="step-header">
+    <div class="step-num">9</div>
+    <div><div class="step-title">Launch Files</div><div class="step-sub">Master launch · ROS–Gazebo bridge config · Parameter files</div></div>
+    <div class="step-time">⏱ ~30 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">9.1 Master Simulation Launch File</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="cmd">mkdir -p ~/agri_rover_ws/src/agri_simulation/launch
+cat > ~/agri_rover_ws/src/agri_simulation/launch/agri_sim.launch.py << 'EOF'
+import os
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import (ExecuteProcess, IncludeLaunchDescription,
+                             DeclareLaunchArgument, TimerAction)
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch_ros.actions import Node
+from launch.launch_description_sources import PythonLaunchDescriptionSource
+
+def generate_launch_description():
+    sim_pkg   = get_package_share_directory('agri_simulation')
+    desc_pkg  = get_package_share_directory('agri_description')
+
+    world_file = os.path.join(sim_pkg, 'worlds', 'farm_world.sdf')
+    urdf_file  = os.path.join(desc_pkg, 'urdf', 'agri_rover.urdf.xacro')
+
+    # ── 1. Launch Gazebo Fortress ──
+    gazebo = ExecuteProcess(
+        cmd=['ign', 'gazebo', '-v4', '-r', world_file],
+        output='screen'
+    )
+
+    # ── 2. Spawn robot into Gazebo ──
+    spawn_robot = Node(
+        package='ros_ign_gazebo',
+        executable='create',
+        arguments=['-name', 'agri_rover',
+                   '-file', urdf_file,
+                   '-x', '0', '-y', '0', '-z', '0.1'],
+        output='screen'
+    )
+
+    # ── 3. ROS–Gazebo Bridge ──
+    bridge = Node(
+        package='ros_ign_bridge',
+        executable='parameter_bridge',
+        arguments=[
+            '/cmd_vel@geometry_msgs/msg/Twist]ignition.msgs.Twist',
+            '/odom@nav_msgs/msg/Odometry[ignition.msgs.Odometry',
+            '/camera/rgb/image_raw@sensor_msgs/msg/Image[ignition.msgs.Image',
+            '/imu/data@sensor_msgs/msg/Imu[ignition.msgs.IMU',
+            '/navsat/fix@sensor_msgs/msg/NavSatFix[ignition.msgs.NavSat',
+            '/clock@rosgraph_msgs/msg/Clock[ignition.msgs.Clock',
+        ],
+        output='screen'
+    )
+
+    # ── 4. Robot State Publisher (TF tree from URDF) ──
+    robot_state_pub = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        parameters=[{'robot_description': open(urdf_file).read()}],
+        output='screen'
+    )
+
+    # ── 5. Perception Nodes ──
+    row_detect = Node(package='agri_perception', executable='row_detect', output='screen')
+
+    # ── 6. Decision Nodes ──
+    sensor_poller = Node(package='agri_decision', executable='sensor_poller', output='screen')
+
+    # ── 7. Control Nodes ──
+    velocity_arbiter = Node(package='agri_control', executable='velocity_arbiter', output='screen')
+
+    # ── 8. RViz2 for visualisation ──
+    rviz = Node(
+        package='rviz2',
+        executable='rviz2',
+        arguments=['-d', os.path.join(desc_pkg, 'rviz', 'agri_rover.rviz')],
+        output='screen'
+    )
+
+    return LaunchDescription([
+        gazebo,
+        TimerAction(period=3.0, actions=[spawn_robot]),
+        TimerAction(period=4.0, actions=[bridge, robot_state_pub]),
+        TimerAction(period=5.0, actions=[row_detect, sensor_poller, velocity_arbiter]),
+        TimerAction(period=6.0, actions=[rviz]),
+    ])
+EOF</span>
+    <div class="info">✓ The TimerAction delays ensure Gazebo is fully loaded before the robot is spawned, and the bridge is active before nodes start publishing. Each delay allows the previous step to complete.</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">9.2 Install launch file in CMakeLists.txt</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_simulation/CMakeLists.txt << 'EOF'
+cmake_minimum_required(VERSION 3.8)
+project(agri_simulation)
+
+find_package(ament_cmake REQUIRED)
+
+install(DIRECTORY worlds launch models
+  DESTINATION share/${PROJECT_NAME})
+
+ament_package()
+EOF</span>
+
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_description/CMakeLists.txt << 'EOF'
+cmake_minimum_required(VERSION 3.8)
+project(agri_description)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY urdf meshes rviz
+  DESTINATION share/${PROJECT_NAME})
+ament_package()
+EOF</span>
+<span class="comment"># Create required directories</span>
+<span class="cmd">mkdir -p ~/agri_rover_ws/src/agri_description/rviz
+mkdir -p ~/agri_rover_ws/src/agri_description/meshes
+mkdir -p ~/agri_rover_ws/src/agri_simulation/models</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- STEP 10: BUILD AND RUN -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s10">
+  <div class="step-header">
+    <div class="step-num">10</div>
+    <div><div class="step-title">Build, Run and Verify</div><div class="step-sub">colcon build · Launch simulation · Verify all topics · Test rover</div></div>
+    <div class="step-time">⏱ ~30 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">10.1 Build the Workspace</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Navigate to workspace root</span>
+<span class="cmd">cd ~/agri_rover_ws</span>
+
+<span class="comment"># Install all ROS2 dependencies automatically</span>
+<span class="cmd">rosdep install --from-paths src --ignore-src -r -y</span>
+
+<span class="comment"># Build all packages (first build takes ~5-10 minutes)</span>
+<span class="cmd">colcon build --symlink-install \
+  --cmake-args -DCMAKE_BUILD_TYPE=Release</span>
+
+<span class="comment"># Source the workspace</span>
+<span class="cmd">source install/setup.bash</span>
+
+<span class="comment"># Add workspace to bashrc so it auto-loads</span>
+<span class="cmd">echo "source ~/agri_rover_ws/install/setup.bash" >> ~/.bashrc</span></div>
+    <div class="error">🔴 If build fails with "Package 'agri_msgs' not found" — build agri_msgs first: <code>colcon build --packages-select agri_msgs</code> then rebuild all.</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">10.2 Launch the Full Simulation</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Source workspace (in every new terminal)</span>
+<span class="cmd">source ~/agri_rover_ws/install/setup.bash</span>
+
+<span class="comment"># Launch the complete simulation</span>
+<span class="cmd">ros2 launch agri_simulation agri_sim.launch.py</span>
+<span class="out"># Expected sequence:
+# [INFO] Gazebo Fortress loading farm_world.sdf...
+# [INFO] Spawning agri_rover at (0,0,0.1)...
+# [INFO] ROS-Gazebo bridge active for 6 topics
+# [INFO] Row detection node started
+# [INFO] Sensor poller node started (SIMULATION MODE)
+# [INFO] Velocity arbiter started
+# Gazebo GUI opens with farm world
+# RViz2 opens showing robot model + TF tree</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">10.3 Verify All Topics are Active</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Open a new terminal, source workspace, then:</span>
+<span class="cmd">ros2 topic list</span>
+<span class="out"># Should include ALL of these:
+# /camera/rgb/image_raw
+# /cmd_vel
+# /odom
+# /imu/data
+# /navsat/fix
+# /sensors/soil_state
+# /vision/row_offset
+# /clock</span>
+
+<span class="comment"># Check camera is publishing frames</span>
+<span class="cmd">ros2 topic hz /camera/rgb/image_raw</span>
+<span class="out"># Expected: average rate: 30.0 Hz</span>
+
+<span class="comment"># Check soil sensor is publishing</span>
+<span class="cmd">ros2 topic echo /sensors/soil_state --once</span>
+<span class="out"># Should print moisture values, NPK values, etc.</span>
+
+<span class="comment"># Check GPS is active</span>
+<span class="cmd">ros2 topic echo /navsat/fix --once</span>
+<span class="out"># Should show latitude ~12.97, longitude ~77.59</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">10.4 Test Rover Movement</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Manual teleop test — drive rover with keyboard</span>
+<span class="cmd">ros2 run teleop_twist_keyboard teleop_twist_keyboard \
+  --ros-args -r /cmd_vel:=/cmd_vel</span>
+<span class="out"># Use arrow keys or WASD to drive the rover in Gazebo
+# i = forward, , = backward, j = left, l = right, k = stop</span>
+
+<span class="comment"># Watch row_offset change as rover moves through crop rows</span>
+<span class="cmd">ros2 topic echo /vision/row_offset</span>
+<span class="out"># Should output values between -1.0 and +1.0 as rover moves</span>
+
+<span class="comment"># Test e-stop</span>
+<span class="cmd">ros2 topic pub /e_stop std_msgs/msg/Bool "data: true" --once</span>
+<span class="out"># Rover should immediately stop all movement</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">10.5 Visualise in RViz2</div>
+    <div class="code-block"><button class="copy-btn" onclick="copyCode(this)">copy</button>
+<span class="comment"># Add these displays in RViz2 (Add → By topic):</span>
+<span class="out">1. Add → RobotModel   → set Description Topic to /robot_description
+2. Add → TF           → shows coordinate frames
+3. Add → Image        → set Topic to /camera/rgb/image_raw
+4. Add → Odometry     → set Topic to /odom
+5. Add → LaserScan    → (if you add LiDAR later)
+6. Set Fixed Frame    → "odom" in Global Options</span>
+
+<span class="comment"># Save RViz config</span>
+<span class="cmd">cp ~/.rviz2/default.rviz \
+  ~/agri_rover_ws/src/agri_description/rviz/agri_rover.rviz</span></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- TROUBLESHOOTING -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s11">
+  <div class="step-header">
+    <div class="step-num">!</div>
+    <div><div class="step-title">Troubleshooting</div><div class="step-sub">Common errors and fixes</div></div>
+  </div>
+
+  <table class="ref-table">
+    <tr><th>Error</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td><code>ign: command not found</code></td><td>Gazebo Fortress not installed or PATH not set</td><td>Run <code>sudo apt install ignition-fortress</code> again. Check with <code>which ign</code></td></tr>
+    <tr><td><code>Package 'agri_msgs' not found</code></td><td>Custom messages not built first</td><td>Run <code>colcon build --packages-select agri_msgs</code> first, then <code>source install/setup.bash</code></td></tr>
+    <tr><td>Gazebo opens but robot not visible</td><td>URDF spawn failed or timer too short</td><td>Check spawn_robot node output. Increase TimerAction delay from 3s to 6s</td></tr>
+    <tr><td><code>/camera/rgb/image_raw</code> not publishing</td><td>Camera plugin not loaded or bridge missing topic</td><td>Add camera topic to parameter_bridge arguments. Check Gazebo sensor plugin name</td></tr>
+    <tr><td>Robot slides/drifts in Gazebo</td><td>Wheel friction too low or physics timestep too large</td><td>Increase mu/mu2 to 1.2 in ground plane SDF. Reduce max_step_size to 0.0005</td></tr>
+    <tr><td><code>ImportError: cv_bridge</code></td><td>cv_bridge not installed for Python</td><td>Run <code>sudo apt install ros-humble-cv-bridge python3-cv-bridge</code></td></tr>
+    <tr><td>Row offset always 0.0</td><td>No green content in camera view (Gazebo lighting)</td><td>Verify crop row HSV color matches filter range. Print HSV values of crop model material</td></tr>
+    <tr><td>colcon build fails with CMake error</td><td>Missing package.xml dependency</td><td>Add missing dep to package.xml <code>&lt;depend&gt;</code> tag and run <code>rosdep install</code> again</td></tr>
+    <tr><td>Gazebo crashes on launch</td><td>OpenGL/GPU driver issue</td><td>Try <code>LIBGL_ALWAYS_SOFTWARE=1 ign gazebo shapes.sdf</code> to use software rendering</td></tr>
+    <tr><td>RViz2 shows no robot model</td><td>robot_description parameter empty or URDF parse error</td><td>Check URDF syntax: <code>check_urdf agri_rover.urdf.xacro</code></td></tr>
+  </table>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!-- CHECKLIST -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s12">
+  <div class="step-header">
+    <div class="step-num">✓</div>
+    <div><div class="step-title">Setup Completion Checklist</div><div class="step-sub">Click each item to mark it done</div></div>
+  </div>
+
+  <ul class="checklist" id="checklist">
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Ubuntu 22.04 LTS confirmed running</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>ROS2 Humble Desktop-Full installed and verified (talker/listener test passed)</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Gazebo Fortress installed and opens correctly (<code>ign gazebo shapes.sdf</code> works)</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>ROS–Gazebo bridge installed (ros_ign_bridge packages found)</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Bridge test passed (diff_drive robot moves in Gazebo from ROS2 cmd_vel)</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Workspace created at ~/agri_rover_ws with all 6 packages</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Custom message types created (SoilState, IrrigationCmd, WeatherForecast)</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>URDF robot model created with 4 wheels, 2 cameras, GPS, IMU links</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Farm world SDF created with crop rows, zone markers, obstacle box</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Core Python nodes created (sensor_poller, row_detect, velocity_arbiter)</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Launch file created and all nodes launch in correct order</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>colcon build completes with 0 errors</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>All expected topics appear in <code>ros2 topic list</code></span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Camera publishing at 30 Hz verified</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Manual teleop works (rover moves in Gazebo)</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>Row offset changes as rover moves through crop rows</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>E-stop topic stops rover immediately</span></li>
+    <li><div class="check-box" onclick="toggleCheck(this)"></div><span>RViz2 shows robot model and TF tree correctly</span></li>
+  </ul>
+  <p id="progress-text" style="margin-top:14px;color:var(--green);font-family:var(--mono);font-size:12px">0 / 18 complete</p>
+</div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+function scrollTo(id) {
+  document.getElementById(id)?.scrollIntoView({behavior:'smooth', block:'start'});
+  document.querySelectorAll('.sb-link').forEach(l => l.classList.remove('active'));
+  document.querySelectorAll('.prog-step').forEach(p => p.classList.remove('active'));
+}
+
+function copyCode(btn) {
+  const block = btn.closest('.code-block');
+  const text = Array.from(block.querySelectorAll('span'))
+    .map(s => s.textContent).join('\n')
+    .replace(/^#.*$/gm, '').trim();
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    btn.style.background = 'var(--green4)';
+    btn.style.color = '#fff';
+    setTimeout(() => { btn.textContent = 'copy'; btn.style.background=''; btn.style.color=''; }, 2000);
+  });
+}
+
+function toggleCheck(box) {
+  box.classList.toggle('checked');
+  const total = document.querySelectorAll('.check-box').length;
+  const done  = document.querySelectorAll('.check-box.checked').length;
+  document.getElementById('progress-text').textContent = `${done} / ${total} complete`;
+  if (done === total)
+    document.getElementById('progress-text').textContent = '✓ All done! Ready to run the simulation.';
+}
+
+// Sidebar scroll spy
+window.addEventListener('scroll', () => {
+  const sections = ['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','s12'];
+  let current = sections[0];
+  sections.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top < 160) current = id;
+  });
+  document.querySelectorAll('.sb-link').forEach(l => {
+    l.classList.toggle('active', l.getAttribute('onclick')?.includes(current));
+  });
+});
+</script>
+</body>
+</html>

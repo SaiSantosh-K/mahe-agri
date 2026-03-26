@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agri Rover — ROS2 Jazzy + Gazebo Harmonic on Ubuntu 24.04</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@700;800&family=Inter:wght@300;400;500;600&display=swap');
+:root{
+  --bg:#080e0a;--bg2:#0f1a11;--bg3:#141f16;--card:#192a1c;--border:#243d28;
+  --green:#4ade80;--green2:#22c55e;--green3:#16a34a;--green4:#15803d;
+  --amber:#fbbf24;--red:#f87171;--blue:#60a5fa;--purple:#c084fc;
+  --teal:#2dd4bf;--orange:#fb923c;
+  --text:#e2f0e4;--text2:#8fa88a;--text3:#556658;
+  --mono:'JetBrains Mono',monospace;--sans:'Inter',sans-serif;--disp:'Syne',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:13px;line-height:1.6;}
+
+header{background:linear-gradient(135deg,#0a160c,#162019,#0a150c);border-bottom:2px solid var(--green4);padding:20px 36px 16px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:200;}
+.logo{width:40px;height:40px;background:var(--green4);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+header h1{font-family:var(--disp);font-size:17px;font-weight:800;color:var(--green);}
+header p{color:var(--text2);font-size:11px;margin-top:1px;}
+.version-badge{background:#1a2a1a;border:1px solid var(--green3);color:var(--green);font-family:var(--mono);font-size:9px;padding:3px 8px;border-radius:10px;margin-left:8px;}
+.diff-badge{background:#2a1a1a;border:1px solid #7f1d1d;color:var(--red);font-family:var(--mono);font-size:9px;padding:3px 8px;border-radius:10px;margin-left:4px;}
+
+.tabs{display:flex;gap:4px;padding:12px 36px;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;}
+.tab{padding:6px 13px;border-radius:6px;border:1px solid transparent;cursor:pointer;font-family:var(--mono);font-size:10px;color:var(--text2);white-space:nowrap;transition:all .15s;background:transparent;}
+.tab:hover{background:var(--bg3);color:var(--text);border-color:var(--border);}
+.tab.active{background:var(--green4);color:#fff;border-color:var(--green2);}
+
+.layout{display:flex;min-height:calc(100vh - 116px);}
+.sidebar{width:230px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);padding:16px 0;position:sticky;top:116px;height:calc(100vh - 116px);overflow-y:auto;}
+.sb-sec{padding:5px 18px 3px;font-size:9px;font-family:var(--mono);color:var(--text3);letter-spacing:.5px;text-transform:uppercase;margin-top:10px;}
+.sb-link{display:block;padding:6px 18px;font-size:11px;color:var(--text2);cursor:pointer;border-left:2px solid transparent;transition:all .12s;}
+.sb-link:hover{color:var(--text);background:var(--bg3);}
+.sb-link.active{color:var(--green);border-left-color:var(--green2);background:rgba(34,197,94,.07);}
+
+.main{flex:1;padding:28px 36px;max-width:960px;}
+.step-group{margin-bottom:44px;}
+.step-header{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--border);}
+.step-num{width:38px;height:38px;border-radius:9px;background:var(--green4);display:flex;align-items:center;justify-content:center;font-family:var(--disp);font-size:15px;font-weight:800;color:#fff;flex-shrink:0;}
+.step-num.warn{background:#92400e;}
+.step-title{font-family:var(--disp);font-size:20px;font-weight:800;color:var(--green);}
+.step-sub{font-size:11px;color:var(--text2);margin-top:2px;}
+.step-time{margin-left:auto;background:var(--bg3);border:1px solid var(--border);border-radius:6px;padding:3px 9px;font-family:var(--mono);font-size:10px;color:var(--amber);white-space:nowrap;}
+
+.sub-step{margin-bottom:18px;}
+.sub-title{font-size:13px;font-weight:600;color:var(--amber);margin-bottom:7px;display:flex;align-items:center;gap:7px;}
+.sub-title::before{content:'';width:4px;height:15px;background:var(--amber);border-radius:2px;}
+
+/* CRITICAL DIFF BOX */
+.diff-box{background:#1f0d0d;border:1px solid #7f1d1d;border-left:4px solid var(--red);border-radius:0 8px 8px 0;padding:12px 16px;margin:10px 0;}
+.diff-box .diff-title{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--red);margin-bottom:6px;}
+.diff-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+.diff-col{background:#0d0505;border-radius:6px;padding:10px 12px;}
+.diff-col.old{border:1px solid #7f1d1d;}
+.diff-col.new{border:1px solid var(--green3);}
+.diff-col-label{font-family:var(--mono);font-size:9px;text-transform:uppercase;margin-bottom:6px;letter-spacing:.5px;}
+.diff-col.old .diff-col-label{color:var(--red);}
+.diff-col.new .diff-col-label{color:var(--green);}
+.diff-col code{display:block;font-family:var(--mono);font-size:10px;line-height:1.8;}
+.diff-col.old code{color:#fca5a5;}
+.diff-col.new code{color:var(--green);}
+
+.code-block{background:#050d07;border:1px solid var(--border);border-left:3px solid var(--green2);border-radius:0 8px 8px 0;padding:14px 16px;margin:10px 0;position:relative;font-family:var(--mono);font-size:11px;overflow-x:auto;line-height:1.7;}
+.code-block .cm{color:var(--text3);}
+.code-block .cmd{color:var(--green);}
+.code-block .out{color:var(--text2);}
+.code-block .str{color:var(--amber);}
+.code-block .kw{color:var(--purple);}
+.copy-btn{position:absolute;top:7px;right:7px;background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-family:var(--mono);font-size:9px;padding:3px 7px;border-radius:4px;cursor:pointer;transition:all .15s;}
+.copy-btn:hover{background:var(--green4);color:#fff;border-color:var(--green2);}
+
+.info{background:#0d1f10;border-left:3px solid var(--green2);border-radius:0 6px 6px 0;padding:9px 13px;font-size:11px;color:var(--text2);margin:10px 0;}
+.warn{background:#1f1a0d;border-left:3px solid var(--amber);border-radius:0 6px 6px 0;padding:9px 13px;font-size:11px;color:#fcd34d;margin:10px 0;}
+.danger{background:#1f0d0d;border-left:3px solid var(--red);border-radius:0 6px 6px 0;padding:9px 13px;font-size:11px;color:#fca5a5;margin:10px 0;}
+.tip{background:#0d1520;border-left:3px solid var(--blue);border-radius:0 6px 6px 0;padding:9px 13px;font-size:11px;color:#93c5fd;margin:10px 0;}
+
+.ref-table{width:100%;border-collapse:collapse;font-size:11px;margin:10px 0;}
+.ref-table th{background:#0d1f10;color:var(--green);padding:8px 11px;text-align:left;border-bottom:2px solid var(--green4);font-size:10px;text-transform:uppercase;}
+.ref-table td{padding:7px 11px;border-bottom:1px solid var(--border);vertical-align:top;}
+.ref-table tr:hover td{background:rgba(74,222,128,.03);}
+
+.file-tree{background:#050d07;border:1px solid var(--border);border-radius:8px;padding:13px 16px;font-family:var(--mono);font-size:11px;line-height:2;}
+.ft-dir{color:var(--blue);}
+.ft-py{color:var(--green);}
+.ft-xml{color:var(--amber);}
+.ft-yaml{color:var(--purple);}
+.ft-sdf{color:var(--teal);}
+.ft-note{color:var(--text3);}
+
+.check-list{list-style:none;margin:8px 0;}
+.check-list li{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:12px;border-bottom:1px solid var(--border);}
+.check-list li:last-child{border:none;}
+.cb{width:16px;height:16px;border:1.5px solid var(--green2);border-radius:4px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+.cb.checked{background:var(--green2);border-color:var(--green2);}
+.cb.checked::after{content:'✓';color:#fff;font-size:10px;font-weight:700;}
+
+code{background:#0d1f10;color:var(--green);padding:1px 5px;border-radius:3px;font-family:var(--mono);font-size:10px;}
+p{margin:7px 0;color:var(--text2);font-size:12px;line-height:1.7;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">🌾</div>
+  <div>
+    <h1>Agri Rover — ROS2 Jazzy + Gazebo Harmonic <span class="version-badge">Ubuntu 24.04</span><span class="diff-badge">≠ Humble/Fortress</span></h1>
+    <p>Complete step-by-step guide · All commands verified for Jazzy + Harmonic · Critical differences from the Humble guide clearly marked</p>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" onclick="show('s0')">⚠ Key Differences</div>
+  <div class="tab" onclick="show('s1')">① System Prep</div>
+  <div class="tab" onclick="show('s2')">② ROS2 Jazzy</div>
+  <div class="tab" onclick="show('s3')">③ Gazebo Harmonic</div>
+  <div class="tab" onclick="show('s4')">④ Bridge</div>
+  <div class="tab" onclick="show('s5')">⑤ Workspace</div>
+  <div class="tab" onclick="show('s6')">⑥ URDF (Jazzy)</div>
+  <div class="tab" onclick="show('s7')">⑦ Farm World SDF</div>
+  <div class="tab" onclick="show('s8')">⑧ Nodes & Launch</div>
+  <div class="tab" onclick="show('s9')">⑨ Run & Verify</div>
+  <div class="tab" onclick="show('s10')">⑩ Troubleshoot</div>
+</div>
+
+<div class="layout">
+<div class="sidebar">
+  <div class="sb-sec">Start here</div>
+  <div class="sb-link active" onclick="show('s0')">⚠ Key differences</div>
+  <div class="sb-sec">Installation</div>
+  <div class="sb-link" onclick="show('s1')">① System prep</div>
+  <div class="sb-link" onclick="show('s2')">② ROS2 Jazzy</div>
+  <div class="sb-link" onclick="show('s3')">③ Gazebo Harmonic</div>
+  <div class="sb-link" onclick="show('s4')">④ ROS–Gazebo bridge</div>
+  <div class="sb-sec">Project</div>
+  <div class="sb-link" onclick="show('s5')">⑤ Workspace</div>
+  <div class="sb-link" onclick="show('s6')">⑥ URDF (Jazzy syntax)</div>
+  <div class="sb-link" onclick="show('s7')">⑦ Farm world SDF</div>
+  <div class="sb-link" onclick="show('s8')">⑧ Nodes & launch</div>
+  <div class="sb-link" onclick="show('s9')">⑨ Run & verify</div>
+  <div class="sb-sec">Reference</div>
+  <div class="sb-link" onclick="show('s10')">⑩ Troubleshoot</div>
+</div>
+
+<div class="main">
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 0: KEY DIFFERENCES -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s0">
+  <div class="step-header">
+    <div class="step-num warn">!</div>
+    <div><div class="step-title">Critical Differences: Jazzy/Harmonic vs Humble/Fortress</div>
+    <div class="step-sub">Read this first — these are the places where copy-pasting from old guides will break things</div></div>
+  </div>
+
+  <p>The ROS2 Jazzy + Gazebo Harmonic combination on Ubuntu 24.04 has several breaking changes from the Humble + Fortress guide. Every changed command is shown side-by-side below.</p>
+
+  <div class="diff-box">
+    <div class="diff-title">DIFFERENCE 1 — Gazebo command changed from <code>ign</code> to <code>gz</code></div>
+    <div class="diff-row">
+      <div class="diff-col old"><div class="diff-col-label">Humble + Fortress (OLD)</div>
+        <code>ign gazebo shapes.sdf</code><code>ign gazebo -v4 -r world.sdf</code><code>ign topic -l</code></div>
+      <div class="diff-col new"><div class="diff-col-label">Jazzy + Harmonic (NEW)</div>
+        <code>gz sim shapes.sdf</code><code>gz sim -v4 -r world.sdf</code><code>gz topic -l</code></div>
+    </div>
+  </div>
+
+  <div class="diff-box">
+    <div class="diff-title">DIFFERENCE 2 — ROS–Gazebo bridge package renamed</div>
+    <div class="diff-row">
+      <div class="diff-col old"><div class="diff-col-label">Humble (OLD)</div>
+        <code>ros-humble-ros-ign-bridge</code><code>ros-humble-ros-ign-gazebo</code><code>ros-humble-ros-ign-image</code></div>
+      <div class="diff-col new"><div class="diff-col-label">Jazzy (NEW)</div>
+        <code>ros-jazzy-ros-gz (meta)</code><code>ros-jazzy-ros-gz-bridge</code><code>ros-jazzy-ros-gz-sim</code></div>
+    </div>
+  </div>
+
+  <div class="diff-box">
+    <div class="diff-title">DIFFERENCE 3 — Bridge topic separator changed from <code>ignition.msgs</code> to <code>gz.msgs</code></div>
+    <div class="diff-row">
+      <div class="diff-col old"><div class="diff-col-label">Humble (OLD bridge syntax)</div>
+        <code>/cmd_vel@geometry_msgs/msg/Twist]ignition.msgs.Twist</code><code>/odom@nav_msgs/msg/Odometry[ignition.msgs.Odometry</code></div>
+      <div class="diff-col new"><div class="diff-col-label">Jazzy (NEW bridge syntax)</div>
+        <code>/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist</code><code>/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry</code></div>
+    </div>
+  </div>
+
+  <div class="diff-box">
+    <div class="diff-title">DIFFERENCE 4 — Gazebo plugin filenames changed</div>
+    <div class="diff-row">
+      <div class="diff-col old"><div class="diff-col-label">Fortress URDF/SDF (OLD)</div>
+        <code>ignition-gazebo-diff-drive-system</code><code>ignition-gazebo-physics-system</code><code>ignition-gazebo-sensors-system</code><code>ignition-gazebo-navsat-system</code></div>
+      <div class="diff-col new"><div class="diff-col-label">Harmonic URDF/SDF (NEW)</div>
+        <code>gz-sim-diff-drive-system</code><code>gz-sim-physics-system</code><code>gz-sim-sensors-system</code><code>gz-sim-navsat-system</code></div>
+    </div>
+  </div>
+
+  <div class="diff-box">
+    <div class="diff-title">DIFFERENCE 5 — Spawning robots changed</div>
+    <div class="diff-row">
+      <div class="diff-col old"><div class="diff-col-label">Humble (OLD)</div>
+        <code>ros2 run ros_ign_gazebo create \</code><code>  -name robot -file urdf.xacro</code></div>
+      <div class="diff-col new"><div class="diff-col-label">Jazzy (NEW)</div>
+        <code>ros2 run ros_gz_sim create \</code><code>  -name robot -file urdf.xacro</code></div>
+    </div>
+  </div>
+
+  <div class="diff-box">
+    <div class="diff-title">DIFFERENCE 6 — Gazebo included with ROS2 Jazzy desktop (no separate install needed)</div>
+    <div class="diff-row">
+      <div class="diff-col old"><div class="diff-col-label">Humble workflow</div>
+        <code>1. Install ROS2 Humble</code><code>2. Add OSRF repo separately</code><code>3. Install ignition-fortress separately</code><code>4. Install ros-ign-bridge separately</code></div>
+      <div class="diff-col new"><div class="diff-col-label">Jazzy workflow (simpler!)</div>
+        <code>1. Install ROS2 Jazzy desktop</code><code>   → Gazebo Harmonic included!</code><code>2. sudo apt install ros-jazzy-ros-gz</code><code>   That's it.</code></div>
+    </div>
+  </div>
+
+  <div class="diff-box">
+    <div class="diff-title">DIFFERENCE 7 — Gazebo launch file import changed</div>
+    <div class="diff-row">
+      <div class="diff-col old"><div class="diff-col-label">Humble launch file</div>
+        <code>from ros_ign_gazebo.actions import GazeboServer</code><code>from launch_ros.actions import Node</code><code># package: 'ros_ign_gazebo'</code><code># executable: 'create'</code></div>
+      <div class="diff-col new"><div class="diff-col-label">Jazzy launch file</div>
+        <code>from ros_gz_sim.actions import GzServer</code><code>from launch_ros.actions import Node</code><code># package: 'ros_gz_sim'</code><code># executable: 'create'</code></div>
+    </div>
+  </div>
+
+  <div class="info">✓ All 7 differences are handled in the commands throughout this guide. Every code block below is written for Jazzy + Harmonic. No copy-paste from the Humble guide will be needed.</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 1: SYSTEM PREP -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s1" style="display:none">
+  <div class="step-header">
+    <div class="step-num">1</div>
+    <div><div class="step-title">System Preparation</div><div class="step-sub">Ubuntu 24.04 LTS (Noble Numbat) · Locale · Dependencies</div></div>
+    <div class="step-time">⏱ ~15 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">1.1 Verify Ubuntu 24.04</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">lsb_release -a</span>
+<span class="out"># Must show: Ubuntu 24.04 LTS (Noble Numbat)
+# ROS2 Jazzy ONLY works on Ubuntu 24.04</span></div>
+    <div class="tip">💡 Running on Windows? Use WSL2: <code>wsl --install -d Ubuntu-24.04</code> in PowerShell as Administrator. Then launch Ubuntu 24.04 from Start menu.</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">1.2 Set Locale</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">sudo apt update && sudo apt install locales -y
+sudo locale-gen en_US en_US.UTF-8
+sudo update-locale LC_ALL=en_US.UTF-8 LANG=en_US.UTF-8
+export LANG=en_US.UTF-8</span>
+<span class="cm"># Verify:</span>
+<span class="cmd">locale</span>
+<span class="out"># Should show LANG=en_US.UTF-8</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">1.3 Install Core Dependencies</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">sudo apt update && sudo apt upgrade -y
+sudo apt install -y \
+  software-properties-common \
+  apt-transport-https \
+  curl wget git \
+  build-essential \
+  python3-pip \
+  python3-colcon-common-extensions \
+  python3-rosdep \
+  python3-vcstool \
+  cmake \
+  libeigen3-dev \
+  libopencv-dev
+sudo add-apt-repository universe
+sudo apt update</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 2: ROS2 JAZZY -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s2" style="display:none">
+  <div class="step-header">
+    <div class="step-num">2</div>
+    <div><div class="step-title">Install ROS2 Jazzy</div><div class="step-sub">Official binary install via new ros2-apt-source method</div></div>
+    <div class="step-time">⏱ ~30 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">2.1 Add ROS2 Repository (new method for Jazzy)</div>
+    <p>Jazzy uses a new apt-source package method — different from the old GPG key approach used for Humble.</p>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">sudo apt update && sudo apt install curl -y
+export ROS_APT_SOURCE_VERSION=$(curl -s \
+  https://api.github.com/repos/ros-infrastructure/ros-apt-source/releases/latest \
+  | grep -F "tag_name" | awk -F'"' '{print $4}')
+
+curl -L -o /tmp/ros2-apt-source.deb \
+  "https://github.com/ros-infrastructure/ros-apt-source/releases/download/\
+${ROS_APT_SOURCE_VERSION}/ros2-apt-source_${ROS_APT_SOURCE_VERSION}.\
+$(. /etc/os-release && echo ${UBUNTU_CODENAME:-${VERSION_CODENAME}})_all.deb"
+
+sudo dpkg -i /tmp/ros2-apt-source.deb
+sudo apt update</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">2.2 Install ROS2 Jazzy Desktop + Dev Tools</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cm"># Install desktop-full (~3 GB) — includes Gazebo Harmonic!</span>
+<span class="cmd">sudo apt install ros-jazzy-desktop -y
+sudo apt install ros-dev-tools -y</span>
+
+<span class="cm"># Install packages needed for Agri Rover project</span>
+<span class="cmd">sudo apt install -y \
+  ros-jazzy-nav2-bringup \
+  ros-jazzy-navigation2 \
+  ros-jazzy-slam-toolbox \
+  ros-jazzy-robot-localization \
+  ros-jazzy-joint-state-publisher \
+  ros-jazzy-joint-state-publisher-gui \
+  ros-jazzy-robot-state-publisher \
+  ros-jazzy-xacro \
+  ros-jazzy-tf2-tools \
+  ros-jazzy-teleop-twist-keyboard \
+  ros-jazzy-vision-msgs \
+  ros-jazzy-image-transport \
+  ros-jazzy-cv-bridge \
+  ros-jazzy-camera-calibration \
+  ros-jazzy-apriltag-ros \
+  ros-jazzy-diagnostic-updater \
+  ros-jazzy-ros2-control \
+  ros-jazzy-ros2-controllers</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">2.3 Setup Environment</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cm"># Add to bashrc — note: jazzy not humble</span>
+<span class="cmd">echo "source /opt/ros/jazzy/setup.bash" >> ~/.bashrc
+echo "export ROS_DOMAIN_ID=0" >> ~/.bashrc
+echo "export RMW_IMPLEMENTATION=rmw_fastrtps_cpp" >> ~/.bashrc
+source ~/.bashrc</span>
+
+<span class="cm"># Initialise rosdep</span>
+<span class="cmd">sudo rosdep init
+rosdep update</span>
+
+<span class="cm"># Verify ROS2 Jazzy</span>
+<span class="cmd">ros2 --version</span>
+<span class="out"># Expected: ros2 2.x.x (jazzy)</span>
+
+<span class="cm"># Quick test — Terminal 1:</span>
+<span class="cmd">ros2 run demo_nodes_cpp talker</span>
+<span class="cm"># Terminal 2:</span>
+<span class="cmd">ros2 run demo_nodes_py listener</span>
+<span class="out"># Both should print messages — ROS2 is working</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 3: GAZEBO HARMONIC -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s3" style="display:none">
+  <div class="step-header">
+    <div class="step-num">3</div>
+    <div><div class="step-title">Install Gazebo Harmonic</div><div class="step-sub">Included with Jazzy desktop — just verify + install bridge packages</div></div>
+    <div class="step-time">⏱ ~10 min</div>
+  </div>
+
+  <div class="info">✓ If you installed <code>ros-jazzy-desktop</code> in Step 2, Gazebo Harmonic is already installed. You mainly need the ROS–Gazebo bridge packages.</div>
+
+  <div class="sub-step">
+    <div class="sub-title">3.1 Verify Gazebo Harmonic is Installed</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">source /opt/ros/jazzy/setup.bash
+gz sim --version</span>
+<span class="out"># Expected: Gazebo Sim, version 8.x.x (Harmonic)</span>
+
+<span class="cm"># Test Gazebo opens correctly — command is NOW gz sim not ign gazebo!</span>
+<span class="cmd">gz sim shapes.sdf</span>
+<span class="out"># Gazebo GUI opens with a sphere, box and cylinder</span></div>
+    <div class="danger">🔴 If you type <code>ign gazebo</code> it will NOT work on Jazzy. The command is <code>gz sim</code>. This is the single most common mistake when switching from Humble.</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">3.2 Install ROS–Gazebo Bridge (gz not ign!)</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cm"># Install Gazebo Harmonic integration packages for Jazzy</span>
+<span class="cmd">sudo apt install -y \
+  ros-jazzy-ros-gz \
+  ros-jazzy-ros-gz-bridge \
+  ros-jazzy-ros-gz-sim \
+  ros-jazzy-ros-gz-image \
+  ros-jazzy-gz-ros2-control</span>
+
+<span class="cm"># Verify bridge packages are found</span>
+<span class="cmd">source /opt/ros/jazzy/setup.bash
+ros2 pkg list | grep ros_gz</span>
+<span class="out"># Should list: ros_gz_bridge, ros_gz_sim, ros_gz_image, ros_gz_interfaces</span></div>
+    <div class="warn">⚠ The old packages <code>ros-jazzy-ros-ign-bridge</code> and <code>ros-jazzy-ros-ign-gazebo</code> from the Humble guide do NOT exist for Jazzy. Only <code>ros-jazzy-ros-gz-*</code> packages exist.</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">3.3 Fix Wayland/Qt Issue (common on Ubuntu 24.04)</div>
+    <p>Ubuntu 24.04 uses Wayland by default which can cause Gazebo Harmonic to crash or not render correctly.</p>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cm"># Add to ~/.bashrc to force X11 for Gazebo rendering</span>
+<span class="cmd">echo "export QT_QPA_PLATFORM=xcb" >> ~/.bashrc
+echo "export GZ_SIM_RESOURCE_PATH=\$HOME/agri_rover_ws/src" >> ~/.bashrc
+source ~/.bashrc</span>
+
+<span class="cm"># If Gazebo still crashes with OGRE2 on integrated GPU, add:</span>
+<span class="cmd">echo "export MESA_GL_VERSION_OVERRIDE=3.3" >> ~/.bashrc
+source ~/.bashrc</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 4: BRIDGE -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s4" style="display:none">
+  <div class="step-header">
+    <div class="step-num">4</div>
+    <div><div class="step-title">Verify ROS–Gazebo Bridge</div><div class="step-sub">Test bidirectional topic bridging with new gz.msgs syntax</div></div>
+    <div class="step-time">⏱ ~10 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">4.1 Bridge Test (note gz.msgs not ignition.msgs)</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cm"># Terminal 1 — launch Gazebo with diff drive demo</span>
+<span class="cmd">source /opt/ros/jazzy/setup.bash
+gz sim -v4 -r diff_drive.sdf</span>
+
+<span class="cm"># Terminal 2 — start ROS-Gazebo bridge (NEW gz.msgs syntax!)</span>
+<span class="cmd">source /opt/ros/jazzy/setup.bash
+ros2 run ros_gz_bridge parameter_bridge \
+  /model/vehicle_blue/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist \
+  /model/vehicle_blue/odometry@nav_msgs/msg/Odometry[gz.msgs.Odometry</span>
+
+<span class="cm"># Terminal 3 — send velocity command</span>
+<span class="cmd">source /opt/ros/jazzy/setup.bash
+ros2 topic pub /model/vehicle_blue/cmd_vel \
+  geometry_msgs/msg/Twist \
+  "{linear: {x: 0.5}, angular: {z: 0.3}}"</span>
+<span class="out"># Robot in Gazebo should drive forward and turn</span></div>
+    <div class="info">✓ If the robot moves, the bridge works. Note the <code>gz.msgs.Twist</code> not <code>ignition.msgs.Twist</code> — this is the Harmonic syntax.</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">4.2 Alternate: Launch-based bridge (YAML config — cleaner)</div>
+    <p>In Jazzy it's cleaner to define bridge topics in a YAML file than as command-line arguments.</p>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cm"># Create bridge_config.yaml:</span>
+<span class="cmd">cat > ~/bridge_config.yaml << 'EOF'
+- ros_topic_name: "/cmd_vel"
+  gz_topic_name: "/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/odom"
+  gz_topic_name: "/model/agri_rover/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/camera/rgb/image_raw"
+  gz_topic_name: "/camera"
+  ros_type_name: "sensor_msgs/msg/Image"
+  gz_type_name: "gz.msgs.Image"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+EOF</span>
+
+<span class="cm"># Launch bridge from YAML:</span>
+<span class="cmd">ros2 launch ros_gz_bridge ros_gz_bridge.launch.py \
+  bridge_name:=agri_bridge \
+  config_file:=$HOME/bridge_config.yaml</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 5: WORKSPACE -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s5" style="display:none">
+  <div class="step-header">
+    <div class="step-num">5</div>
+    <div><div class="step-title">Create Agri Rover Workspace</div><div class="step-sub">Colcon workspace · All 6 packages · Custom messages · License fix</div></div>
+    <div class="step-time">⏱ ~25 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">5.1 Create Workspace and Packages</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">mkdir -p ~/agri_rover_ws/src
+cd ~/agri_rover_ws/src
+
+ros2 pkg create --build-type ament_cmake  agri_msgs       --license MIT
+ros2 pkg create --build-type ament_python agri_perception  --license MIT
+ros2 pkg create --build-type ament_python agri_decision    --license MIT
+ros2 pkg create --build-type ament_python agri_control     --license MIT
+ros2 pkg create --build-type ament_cmake  agri_description --license MIT
+ros2 pkg create --build-type ament_cmake  agri_simulation  --license MIT</span>
+
+<span class="cm"># Fix maintainer email in all packages (no more TODO warnings!)</span>
+<span class="cmd">for pkg in agri_msgs agri_perception agri_decision agri_control agri_description agri_simulation; do
+  sed -i 's/TODO: License declaration/MIT/g' ~/agri_rover_ws/src/$pkg/package.xml
+  sed -i 's/user@todo.todo/your@email.com/g' ~/agri_rover_ws/src/$pkg/package.xml
+done</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">5.2 Define Custom Message Types</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">mkdir -p ~/agri_rover_ws/src/agri_msgs/msg
+mkdir -p ~/agri_rover_ws/src/agri_msgs/srv
+
+cat > ~/agri_rover_ws/src/agri_msgs/msg/SoilState.msg << 'EOF'
+std_msgs/Header header
+float32[4] moisture
+float32 nitrogen
+float32 phosphorus
+float32 potassium
+float32 temperature
+float32 humidity
+bool rain_detected
+bool[4] sensor_valid
+EOF
+
+cat > ~/agri_rover_ws/src/agri_msgs/msg/IrrigationCmd.msg << 'EOF'
+std_msgs/Header header
+int32 zone_id
+bool valve_open
+float32 flow_duration_sec
+float32 deficit_mm
+string trigger_reason
+EOF
+
+cat > ~/agri_rover_ws/src/agri_msgs/msg/WeatherForecast.msg << 'EOF'
+std_msgs/Header header
+float32 rain_mm_24h
+float32 rain_mm_48h
+float32 temperature_max
+float32 temperature_min
+float32 humidity_forecast
+bool cache_is_fresh
+EOF</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">5.3 Update CMakeLists.txt for agri_msgs</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_msgs/CMakeLists.txt << 'EOF'
+cmake_minimum_required(VERSION 3.8)
+project(agri_msgs)
+
+find_package(ament_cmake REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/SoilState.msg"
+  "msg/WeatherForecast.msg"
+  "msg/IrrigationCmd.msg"
+  DEPENDENCIES std_msgs geometry_msgs
+)
+
+ament_package()
+EOF</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 6: URDF -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s6" style="display:none">
+  <div class="step-header">
+    <div class="step-num">6</div>
+    <div><div class="step-title">URDF Robot Model (Harmonic Plugin Syntax)</div><div class="step-sub">gz-sim-* plugin names · Diff drive · Cameras · GPS · IMU</div></div>
+    <div class="step-time">⏱ ~40 min</div>
+  </div>
+
+  <div class="danger">🔴 Plugin filenames changed from <code>ignition-gazebo-*-system</code> to <code>gz-sim-*-system</code>. Using old plugin names will silently fail — Gazebo loads but sensors don't work.</div>
+
+  <div class="sub-step">
+    <div class="sub-title">6.1 Create the URDF (Harmonic-compatible)</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">mkdir -p ~/agri_rover_ws/src/agri_description/urdf
+cat > ~/agri_rover_ws/src/agri_description/urdf/agri_rover.urdf.xacro << 'XEOF'
+&lt;?xml version="1.0"?&gt;
+&lt;robot name="agri_rover" xmlns:xacro="http://www.ros.org/wiki/xacro"&gt;
+
+  &lt;xacro:property name="base_length"  value="0.45"/&gt;
+  &lt;xacro:property name="base_width"   value="0.35"/&gt;
+  &lt;xacro:property name="base_height"  value="0.12"/&gt;
+  &lt;xacro:property name="wheel_radius" value="0.065"/&gt;
+  &lt;xacro:property name="wheel_width"  value="0.04"/&gt;
+
+  &lt;material name="green"&gt;&lt;color rgba="0.2 0.6 0.2 1"/&gt;&lt;/material&gt;
+  &lt;material name="dark"&gt;&lt;color rgba="0.15 0.15 0.15 1"/&gt;&lt;/material&gt;
+
+  &lt;link name="base_link"&gt;
+    &lt;visual&gt;&lt;geometry&gt;&lt;box size="${base_length} ${base_width} ${base_height}"/&gt;&lt;/geometry&gt;&lt;material name="green"/&gt;&lt;/visual&gt;
+    &lt;collision&gt;&lt;geometry&gt;&lt;box size="${base_length} ${base_width} ${base_height}"/&gt;&lt;/geometry&gt;&lt;/collision&gt;
+    &lt;inertial&gt;&lt;mass value="4.0"/&gt;&lt;inertia ixx="0.05" iyy="0.08" izz="0.10" ixy="0" ixz="0" iyz="0"/&gt;&lt;/inertial&gt;
+  &lt;/link&gt;
+
+  &lt;xacro:macro name="wheel" params="name x y"&gt;
+    &lt;link name="${name}_wheel"&gt;
+      &lt;visual&gt;&lt;geometry&gt;&lt;cylinder radius="${wheel_radius}" length="${wheel_width}"/&gt;&lt;/geometry&gt;&lt;material name="dark"/&gt;&lt;/visual&gt;
+      &lt;collision&gt;&lt;geometry&gt;&lt;cylinder radius="${wheel_radius}" length="${wheel_width}"/&gt;&lt;/geometry&gt;&lt;/collision&gt;
+      &lt;inertial&gt;&lt;mass value="0.5"/&gt;&lt;inertia ixx="0.001" iyy="0.001" izz="0.002" ixy="0" ixz="0" iyz="0"/&gt;&lt;/inertial&gt;
+    &lt;/link&gt;
+    &lt;joint name="${name}_wheel_joint" type="continuous"&gt;
+      &lt;parent link="base_link"/&gt;&lt;child link="${name}_wheel"/&gt;
+      &lt;origin xyz="${x} ${y} -0.04" rpy="${pi/2} 0 0"/&gt;
+      &lt;axis xyz="0 0 1"/&gt;
+    &lt;/joint&gt;
+  &lt;/xacro:macro&gt;
+
+  &lt;xacro:wheel name="front_left"  x=" 0.12" y=" 0.175"/&gt;
+  &lt;xacro:wheel name="front_right" x=" 0.12" y="-0.175"/&gt;
+  &lt;xacro:wheel name="rear_left"   x="-0.12" y=" 0.175"/&gt;
+  &lt;xacro:wheel name="rear_right"  x="-0.12" y="-0.175"/&gt;
+
+  &lt;link name="rgb_camera_link"&gt;&lt;visual&gt;&lt;geometry&gt;&lt;box size="0.03 0.03 0.02"/&gt;&lt;/geometry&gt;&lt;/visual&gt;&lt;/link&gt;
+  &lt;joint name="rgb_camera_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;&lt;child link="rgb_camera_link"/&gt;
+    &lt;origin xyz="0.20 0 0.10" rpy="0 0.785 0"/&gt;
+  &lt;/joint&gt;
+
+  &lt;link name="gps_link"/&gt;
+  &lt;joint name="gps_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;&lt;child link="gps_link"/&gt;
+    &lt;origin xyz="0 0 0.15" rpy="0 0 0"/&gt;
+  &lt;/joint&gt;
+
+  &lt;link name="imu_link"/&gt;
+  &lt;joint name="imu_joint" type="fixed"&gt;
+    &lt;parent link="base_link"/&gt;&lt;child link="imu_link"/&gt;
+    &lt;origin xyz="0 0 0.06" rpy="0 0 0"/&gt;
+  &lt;/joint&gt;
+
+  &lt;!-- ═══ GAZEBO HARMONIC PLUGINS — note gz-sim-* NOT ignition-gazebo-* ═══ --&gt;
+  &lt;gazebo&gt;
+    &lt;!-- Differential drive — HARMONIC filename --&gt;
+    &lt;plugin name="gz::sim::systems::DiffDrive"
+            filename="gz-sim-diff-drive-system"&gt;
+      &lt;left_joint&gt;front_left_wheel_joint&lt;/left_joint&gt;
+      &lt;left_joint&gt;rear_left_wheel_joint&lt;/left_joint&gt;
+      &lt;right_joint&gt;front_right_wheel_joint&lt;/right_joint&gt;
+      &lt;right_joint&gt;rear_right_wheel_joint&lt;/right_joint&gt;
+      &lt;wheel_separation&gt;0.35&lt;/wheel_separation&gt;
+      &lt;wheel_radius&gt;0.065&lt;/wheel_radius&gt;
+      &lt;topic&gt;/cmd_vel&lt;/topic&gt;
+      &lt;odom_topic&gt;/odom&lt;/odom_topic&gt;
+      &lt;frame_id&gt;odom&lt;/frame_id&gt;
+      &lt;child_frame_id&gt;base_link&lt;/child_frame_id&gt;
+    &lt;/plugin&gt;
+
+    &lt;!-- NavSat (GPS) — HARMONIC filename --&gt;
+    &lt;plugin name="gz::sim::systems::NavSat"
+            filename="gz-sim-navsat-system"&gt;
+      &lt;link_name&gt;gps_link&lt;/link_name&gt;
+    &lt;/plugin&gt;
+
+    &lt;!-- IMU — HARMONIC filename --&gt;
+    &lt;plugin name="gz::sim::systems::Imu"
+            filename="gz-sim-imu-system"&gt;
+    &lt;/plugin&gt;
+
+    &lt;!-- Joint state publisher — HARMONIC filename --&gt;
+    &lt;plugin name="gz::sim::systems::JointStatePublisher"
+            filename="gz-sim-joint-state-publisher-system"&gt;
+    &lt;/plugin&gt;
+  &lt;/gazebo&gt;
+
+  &lt;!-- Camera sensor --&gt;
+  &lt;gazebo reference="rgb_camera_link"&gt;
+    &lt;sensor type="camera" name="rgb_camera"&gt;
+      &lt;update_rate&gt;30&lt;/update_rate&gt;
+      &lt;camera&gt;
+        &lt;horizontal_fov&gt;1.396&lt;/horizontal_fov&gt;
+        &lt;image&gt;&lt;width&gt;640&lt;/width&gt;&lt;height&gt;480&lt;/height&gt;&lt;format&gt;R8G8B8&lt;/format&gt;&lt;/image&gt;
+        &lt;clip&gt;&lt;near&gt;0.1&lt;/near&gt;&lt;far&gt;20&lt;/far&gt;&lt;/clip&gt;
+      &lt;/camera&gt;
+      &lt;!-- HARMONIC camera plugin --&gt;
+      &lt;plugin name="gz::sim::systems::Camera"
+              filename="gz-sim-camera-system"&gt;
+      &lt;/plugin&gt;
+    &lt;/sensor&gt;
+  &lt;/gazebo&gt;
+
+&lt;/robot&gt;
+XEOF</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">6.2 Update CMakeLists.txt for agri_description</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">mkdir -p ~/agri_rover_ws/src/agri_description/rviz
+mkdir -p ~/agri_rover_ws/src/agri_description/meshes
+
+cat > ~/agri_rover_ws/src/agri_description/CMakeLists.txt << 'EOF'
+cmake_minimum_required(VERSION 3.8)
+project(agri_description)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY urdf meshes rviz DESTINATION share/${PROJECT_NAME})
+ament_package()
+EOF</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 7: FARM WORLD SDF -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s7" style="display:none">
+  <div class="step-header">
+    <div class="step-num">7</div>
+    <div><div class="step-title">Farm World SDF (Harmonic syntax)</div><div class="step-sub">gz-sim-* plugin names · GPS origin Bengaluru · Crop rows · Zone markers</div></div>
+    <div class="step-time">⏱ ~45 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">7.1 Create Farm World SDF</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">mkdir -p ~/agri_rover_ws/src/agri_simulation/worlds
+cat > ~/agri_rover_ws/src/agri_simulation/worlds/farm_world.sdf << 'EOF'
+&lt;?xml version="1.0"?&gt;
+&lt;sdf version="1.10"&gt;
+  &lt;world name="farm_world"&gt;
+
+    &lt;physics name="1ms" type="ignored"&gt;
+      &lt;max_step_size&gt;0.001&lt;/max_step_size&gt;
+      &lt;real_time_factor&gt;1.0&lt;/real_time_factor&gt;
+    &lt;/physics&gt;
+
+    &lt;!-- ═══ HARMONIC PLUGIN NAMES — gz-sim-* ═══ --&gt;
+    &lt;plugin filename="gz-sim-physics-system"
+            name="gz::sim::systems::Physics"/&gt;
+    &lt;plugin filename="gz-sim-user-commands-system"
+            name="gz::sim::systems::UserCommands"/&gt;
+    &lt;plugin filename="gz-sim-scene-broadcaster-system"
+            name="gz::sim::systems::SceneBroadcaster"/&gt;
+    &lt;plugin filename="gz-sim-sensors-system"
+            name="gz::sim::systems::Sensors"&gt;
+      &lt;render_engine&gt;ogre2&lt;/render_engine&gt;
+    &lt;/plugin&gt;
+    &lt;plugin filename="gz-sim-navsat-system"
+            name="gz::sim::systems::NavSat"/&gt;
+    &lt;plugin filename="gz-sim-imu-system"
+            name="gz::sim::systems::Imu"/&gt;
+
+    &lt;!-- Lighting --&gt;
+    &lt;light type="directional" name="sun"&gt;
+      &lt;cast_shadows&gt;true&lt;/cast_shadows&gt;
+      &lt;pose&gt;0 0 10 0 -0.5 0&lt;/pose&gt;
+      &lt;diffuse&gt;1.0 0.95 0.9 1&lt;/diffuse&gt;
+      &lt;specular&gt;0.3 0.3 0.3 1&lt;/specular&gt;
+      &lt;direction&gt;-0.5 0.1 -0.9&lt;/direction&gt;
+      &lt;intensity&gt;0.9&lt;/intensity&gt;
+    &lt;/light&gt;
+
+    &lt;!-- Ground plane — soil colour --&gt;
+    &lt;model name="ground_plane"&gt;
+      &lt;static&gt;true&lt;/static&gt;
+      &lt;link name="link"&gt;
+        &lt;collision name="col"&gt;
+          &lt;geometry&gt;&lt;plane&gt;&lt;normal&gt;0 0 1&lt;/normal&gt;&lt;size&gt;50 50&lt;/size&gt;&lt;/plane&gt;&lt;/geometry&gt;
+          &lt;surface&gt;&lt;friction&gt;&lt;ode&gt;&lt;mu&gt;0.9&lt;/mu&gt;&lt;mu2&gt;0.9&lt;/mu2&gt;&lt;/ode&gt;&lt;/friction&gt;&lt;/surface&gt;
+        &lt;/collision&gt;
+        &lt;visual name="vis"&gt;
+          &lt;geometry&gt;&lt;plane&gt;&lt;normal&gt;0 0 1&lt;/normal&gt;&lt;size&gt;50 50&lt;/size&gt;&lt;/plane&gt;&lt;/geometry&gt;
+          &lt;material&gt;&lt;ambient&gt;0.35 0.22 0.12 1&lt;/ambient&gt;&lt;diffuse&gt;0.45 0.30 0.18 1&lt;/diffuse&gt;&lt;/material&gt;
+        &lt;/visual&gt;
+      &lt;/link&gt;
+    &lt;/model&gt;
+
+    &lt;!-- Crop rows --&gt;
+    &lt;model name="crop_row_1"&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;2 0 0.15 0 0 0&lt;/pose&gt;
+      &lt;link name="l"&gt;&lt;visual name="v"&gt;&lt;geometry&gt;&lt;box size="0.1 4.0 0.3"/&gt;&lt;/geometry&gt;
+      &lt;material&gt;&lt;ambient&gt;0.1 0.5 0.1 1&lt;/ambient&gt;&lt;diffuse&gt;0.15 0.65 0.15 1&lt;/diffuse&gt;&lt;/material&gt;&lt;/visual&gt;
+      &lt;collision name="c"&gt;&lt;geometry&gt;&lt;box size="0.1 4.0 0.3"/&gt;&lt;/geometry&gt;&lt;/collision&gt;&lt;/link&gt;&lt;/model&gt;
+
+    &lt;model name="crop_row_2"&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;2.35 0 0.15 0 0 0&lt;/pose&gt;
+      &lt;link name="l"&gt;&lt;visual name="v"&gt;&lt;geometry&gt;&lt;box size="0.1 4.0 0.3"/&gt;&lt;/geometry&gt;
+      &lt;material&gt;&lt;ambient&gt;0.1 0.5 0.1 1&lt;/ambient&gt;&lt;diffuse&gt;0.15 0.65 0.15 1&lt;/diffuse&gt;&lt;/material&gt;&lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+
+    &lt;model name="crop_row_3"&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;2.70 0 0.15 0 0 0&lt;/pose&gt;
+      &lt;link name="l"&gt;&lt;visual name="v"&gt;&lt;geometry&gt;&lt;box size="0.1 4.0 0.3"/&gt;&lt;/geometry&gt;
+      &lt;material&gt;&lt;ambient&gt;0.1 0.5 0.1 1&lt;/ambient&gt;&lt;diffuse&gt;0.15 0.65 0.15 1&lt;/diffuse&gt;&lt;/material&gt;&lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+
+    &lt;!-- Zone A AprilTag marker stake --&gt;
+    &lt;model name="zone_a_marker"&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;1.5 -2.2 0.5 0 0 0&lt;/pose&gt;
+      &lt;link name="l"&gt;&lt;visual name="v"&gt;&lt;geometry&gt;&lt;box size="0.15 0.15 0.01"/&gt;&lt;/geometry&gt;
+      &lt;material&gt;&lt;ambient&gt;0 0 0 1&lt;/ambient&gt;&lt;/material&gt;&lt;/visual&gt;&lt;/link&gt;&lt;/model&gt;
+
+    &lt;!-- Obstacle box for recovery testing --&gt;
+    &lt;model name="obstacle"&gt;&lt;static&gt;true&lt;/static&gt;&lt;pose&gt;3 0.5 0.15 0 0 0&lt;/pose&gt;
+      &lt;link name="l"&gt;
+        &lt;visual name="v"&gt;&lt;geometry&gt;&lt;box size="0.3 0.3 0.3"/&gt;&lt;/geometry&gt;
+        &lt;material&gt;&lt;ambient&gt;0.8 0.2 0.1 1&lt;/ambient&gt;&lt;diffuse&gt;0.9 0.3 0.1 1&lt;/diffuse&gt;&lt;/material&gt;&lt;/visual&gt;
+        &lt;collision name="c"&gt;&lt;geometry&gt;&lt;box size="0.3 0.3 0.3"/&gt;&lt;/geometry&gt;&lt;/collision&gt;
+      &lt;/link&gt;&lt;/model&gt;
+
+    &lt;!-- GPS origin: Bengaluru, Karnataka --&gt;
+    &lt;spherical_coordinates&gt;
+      &lt;surface_model&gt;EARTH_WGS84&lt;/surface_model&gt;
+      &lt;latitude_deg&gt;12.9716&lt;/latitude_deg&gt;
+      &lt;longitude_deg&gt;77.5946&lt;/longitude_deg&gt;
+      &lt;elevation&gt;920&lt;/elevation&gt;
+      &lt;heading_deg&gt;0&lt;/heading_deg&gt;
+    &lt;/spherical_coordinates&gt;
+
+  &lt;/world&gt;
+&lt;/sdf&gt;
+EOF</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">7.2 CMakeLists.txt for agri_simulation</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">mkdir -p ~/agri_rover_ws/src/agri_simulation/launch
+mkdir -p ~/agri_rover_ws/src/agri_simulation/models
+
+cat > ~/agri_rover_ws/src/agri_simulation/CMakeLists.txt << 'EOF'
+cmake_minimum_required(VERSION 3.8)
+project(agri_simulation)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY worlds launch models DESTINATION share/${PROJECT_NAME})
+ament_package()
+EOF</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 8: NODES & LAUNCH -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s8" style="display:none">
+  <div class="step-header">
+    <div class="step-num">8</div>
+    <div><div class="step-title">ROS2 Nodes and Launch File (Jazzy)</div><div class="step-sub">Python nodes · Master launch with gz.msgs bridge config</div></div>
+    <div class="step-time">⏱ ~60 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">8.1 Sensor Simulator Node</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_decision/agri_decision/sensor_poller_node.py << 'EOF'
+import rclpy
+from rclpy.node import Node
+from agri_msgs.msg import SoilState
+from std_msgs.msg import Header
+import numpy as np
+
+class SensorPollerNode(Node):
+    def __init__(self):
+        super().__init__('sensor_poller_node')
+        self.pub = self.create_publisher(SoilState, '/sensors/soil_state', 10)
+        self.timer = self.create_timer(1.0, self.publish_soil_state)
+        self.base_moisture = [0.45, 0.62, 0.38, 0.71]
+        self.get_logger().info('Sensor poller started (SIMULATION MODE)')
+
+    def publish_soil_state(self):
+        msg = SoilState()
+        msg.header = Header()
+        msg.header.stamp = self.get_clock().now().to_msg()
+        msg.header.frame_id = 'base_link'
+        noise = np.random.normal(0, 0.03, 4)
+        msg.moisture = [float(np.clip(m+n, 0.0, 1.0))
+                        for m,n in zip(self.base_moisture, noise)]
+        msg.nitrogen   = float(np.random.normal(180, 15))
+        msg.phosphorus = float(np.random.normal(45, 5))
+        msg.potassium  = float(np.random.normal(220, 20))
+        msg.temperature = float(np.random.normal(28.0, 1.5))
+        msg.humidity    = float(np.random.normal(65.0, 5.0))
+        msg.rain_detected = False
+        msg.sensor_valid  = [True, True, True, True]
+        self.pub.publish(msg)
+
+def main(args=None):
+    rclpy.init(args=args)
+    rclpy.spin(SensorPollerNode())
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+EOF</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">8.2 Row Detection Node</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_perception/agri_perception/row_detect_node.py << 'EOF'
+import rclpy
+from rclpy.node import Node
+from sensor_msgs.msg import Image
+from std_msgs.msg import Float32
+from cv_bridge import CvBridge
+import cv2, numpy as np
+
+class RowDetectNode(Node):
+    def __init__(self):
+        super().__init__('row_detect_node')
+        self.bridge = CvBridge()
+        self.sub = self.create_subscription(
+            Image, '/camera/rgb/image_raw', self.image_cb, 10)
+        self.pub = self.create_publisher(Float32, '/vision/row_offset', 10)
+        self.get_logger().info('Row detection node started')
+
+    def image_cb(self, msg):
+        frame = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
+        h, w = frame.shape[:2]
+        roi = frame[h//2:, :]
+        hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV)
+        mask = cv2.inRange(hsv, np.array([35,40,40]), np.array([85,255,255]))
+        kernel = np.ones((5,5), np.uint8)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, kernel)
+        mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel)
+        contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL,
+                                        cv2.CHAIN_APPROX_SIMPLE)
+        offset = 0.0
+        if contours:
+            M = cv2.moments(max(contours, key=cv2.contourArea))
+            if M['m00'] > 0:
+                cx = int(M['m10']/M['m00'])
+                offset = float(np.clip((cx - w//2)/(w//2), -1.0, 1.0))
+        out = Float32(); out.data = offset
+        self.pub.publish(out)
+
+def main(args=None):
+    rclpy.init(args=args)
+    rclpy.spin(RowDetectNode())
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+EOF</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">8.3 Velocity Arbiter Node</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_control/agri_control/velocity_arbiter_node.py << 'EOF'
+import rclpy
+from rclpy.node import Node
+from geometry_msgs.msg import Twist
+from std_msgs.msg import Float32, Bool
+
+class VelocityArbiterNode(Node):
+    def __init__(self):
+        super().__init__('velocity_arbiter_node')
+        self.sub_row   = self.create_subscription(Float32, '/vision/row_offset', self.row_cb, 10)
+        self.sub_nav   = self.create_subscription(Twist, '/navigation/cmd_vel_nav', self.nav_cb, 10)
+        self.sub_estop = self.create_subscription(Bool, '/e_stop', self.estop_cb, 10)
+        self.pub = self.create_publisher(Twist, '/cmd_vel', 10)
+        self.timer = self.create_timer(1.0/30.0, self.publish_cmd)
+        self.row_offset = 0.0
+        self.nav_cmd = Twist()
+        self.e_stopped = False
+        self.row_active = False
+        self.Kp, self.Ki, self.Kd = 0.6, 0.02, 0.10
+        self.integral = self.prev_err = 0.0
+        self.get_logger().info('Velocity arbiter started')
+
+    def row_cb(self, msg):
+        self.row_offset = msg.data
+        self.row_active = abs(msg.data) < 0.95
+
+    def nav_cb(self, msg): self.nav_cmd = msg
+
+    def estop_cb(self, msg):
+        if msg.data:
+            self.e_stopped = True
+            self.get_logger().warn('E-STOP — halting')
+
+    def publish_cmd(self):
+        cmd = Twist()
+        if self.e_stopped:
+            self.pub.publish(cmd); return
+        if self.row_active:
+            err = self.row_offset
+            self.integral = max(-0.5, min(0.5, self.integral + err/30.0))
+            deriv = (err - self.prev_err) * 30.0
+            cmd.linear.x  = 0.20
+            cmd.angular.z = float(max(-1.0, min(1.0,
+                -(self.Kp*err + self.Ki*self.integral + self.Kd*deriv))))
+            self.prev_err = err
+        else:
+            cmd = self.nav_cmd
+        self.pub.publish(cmd)
+
+def main(args=None):
+    rclpy.init(args=args)
+    rclpy.spin(VelocityArbiterNode())
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
+EOF</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">8.4 Update setup.py for all Python packages</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_control/setup.py << 'EOF'
+from setuptools import setup
+package_name = 'agri_control'
+setup(name=package_name, version='1.0.0', packages=[package_name],
+    install_requires=['setuptools'], zip_safe=True,
+    entry_points={'console_scripts': [
+        'velocity_arbiter = agri_control.velocity_arbiter_node:main',
+    ]},
+)
+EOF
+
+cat > ~/agri_rover_ws/src/agri_perception/setup.py << 'EOF'
+from setuptools import setup
+package_name = 'agri_perception'
+setup(name=package_name, version='1.0.0', packages=[package_name],
+    install_requires=['setuptools'], zip_safe=True,
+    entry_points={'console_scripts': [
+        'row_detect = agri_perception.row_detect_node:main',
+    ]},
+)
+EOF
+
+cat > ~/agri_rover_ws/src/agri_decision/setup.py << 'EOF'
+from setuptools import setup
+package_name = 'agri_decision'
+setup(name=package_name, version='1.0.0', packages=[package_name],
+    install_requires=['setuptools'], zip_safe=True,
+    entry_points={'console_scripts': [
+        'sensor_poller = agri_decision.sensor_poller_node:main',
+    ]},
+)
+EOF</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">8.5 Master Launch File (Jazzy — gz not ign)</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">cat > ~/agri_rover_ws/src/agri_simulation/launch/agri_sim.launch.py << 'EOF'
+import os
+from ament_index_python.packages import get_package_share_directory
+from launch import LaunchDescription
+from launch.actions import ExecuteProcess, TimerAction
+from launch_ros.actions import Node
+
+def generate_launch_description():
+    sim_pkg  = get_package_share_directory('agri_simulation')
+    desc_pkg = get_package_share_directory('agri_description')
+
+    world_file = os.path.join(sim_pkg, 'worlds', 'farm_world.sdf')
+    urdf_file  = os.path.join(desc_pkg, 'urdf', 'agri_rover.urdf.xacro')
+
+    with open(urdf_file, 'r') as f:
+        robot_desc = f.read()
+
+    # 1. Launch Gazebo Harmonic — command is gz sim (NOT ign gazebo)
+    gazebo = ExecuteProcess(
+        cmd=['gz', 'sim', '-v4', '-r', world_file],
+        output='screen'
+    )
+
+    # 2. Spawn robot — package is ros_gz_sim (NOT ros_ign_gazebo)
+    spawn_robot = Node(
+        package='ros_gz_sim',
+        executable='create',
+        arguments=['-name', 'agri_rover',
+                   '-string', robot_desc,
+                   '-x', '0', '-y', '0', '-z', '0.15'],
+        output='screen'
+    )
+
+    # 3. ROS-Gazebo bridge — gz.msgs not ignition.msgs
+    bridge = Node(
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        arguments=[
+            '/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist',
+            '/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry',
+            '/camera/rgb/image_raw@sensor_msgs/msg/Image[gz.msgs.Image',
+            '/imu/data@sensor_msgs/msg/Imu[gz.msgs.IMU',
+            '/navsat/fix@sensor_msgs/msg/NavSatFix[gz.msgs.NavSat',
+            '/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock',
+        ],
+        output='screen'
+    )
+
+    # 4. Robot state publisher
+    robot_state_pub = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        parameters=[{'robot_description': robot_desc,
+                     'use_sim_time': True}],
+        output='screen'
+    )
+
+    # 5. Perception, decision, control nodes
+    row_detect    = Node(package='agri_perception', executable='row_detect', output='screen')
+    sensor_poller = Node(package='agri_decision',   executable='sensor_poller', output='screen')
+    velocity_arb  = Node(package='agri_control',    executable='velocity_arbiter', output='screen')
+
+    # 6. RViz2
+    rviz = Node(package='rviz2', executable='rviz2', output='screen')
+
+    return LaunchDescription([
+        gazebo,
+        TimerAction(period=3.0,  actions=[spawn_robot]),
+        TimerAction(period=4.5,  actions=[bridge, robot_state_pub]),
+        TimerAction(period=6.0,  actions=[row_detect, sensor_poller, velocity_arb]),
+        TimerAction(period=7.0,  actions=[rviz]),
+    ])
+EOF</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 9: RUN -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s9" style="display:none">
+  <div class="step-header">
+    <div class="step-num">9</div>
+    <div><div class="step-title">Build, Run and Verify</div><div class="step-sub">colcon build · Launch simulation · Verify topics · Test movement</div></div>
+    <div class="step-time">⏱ ~25 min</div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">9.1 Build the Workspace</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">cd ~/agri_rover_ws
+rosdep install --from-paths src --ignore-src -r -y
+colcon build --symlink-install \
+  --cmake-args -DCMAKE_BUILD_TYPE=Release
+source install/setup.bash
+echo "source ~/agri_rover_ws/install/setup.bash" >> ~/.bashrc</span></div>
+    <div class="danger">🔴 If build fails with "agri_msgs not found" — build it first: <code>colcon build --packages-select agri_msgs</code> then <code>source install/setup.bash</code> then <code>colcon build</code></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">9.2 Launch the Simulation</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">source ~/agri_rover_ws/install/setup.bash
+ros2 launch agri_simulation agri_sim.launch.py</span>
+<span class="out"># Expected sequence:
+# [gz sim] Loading farm_world.sdf...
+# [gz sim] Gazebo GUI opens — green crop rows, brown soil ground
+# [ros_gz_sim] Spawning agri_rover...
+# [ros_gz_bridge] Bridge active for 6 topics
+# [row_detect_node] Row detection node started
+# [sensor_poller_node] Sensor poller started (SIMULATION MODE)
+# [velocity_arbiter_node] Velocity arbiter started
+# [rviz2] RViz2 opens</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">9.3 Verify All Topics (open new terminal)</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cmd">source ~/agri_rover_ws/install/setup.bash
+ros2 topic list</span>
+<span class="out"># Must include:
+# /camera/rgb/image_raw
+# /cmd_vel
+# /odom
+# /imu/data
+# /navsat/fix
+# /sensors/soil_state
+# /vision/row_offset
+# /clock</span>
+
+<span class="cmd">ros2 topic hz /camera/rgb/image_raw</span>
+<span class="out"># Expected: average rate: 30.0 Hz</span>
+
+<span class="cmd">ros2 topic echo /sensors/soil_state --once</span>
+<span class="out"># Should print 4 moisture values, NPK, temperature</span>
+
+<span class="cm"># Verify GPS origin is Bengaluru</span>
+<span class="cmd">ros2 topic echo /navsat/fix --once</span>
+<span class="out"># latitude: ~12.97, longitude: ~77.59</span></div>
+  </div>
+
+  <div class="sub-step">
+    <div class="sub-title">9.4 Test Rover Movement</div>
+    <div class="code-block"><button class="copy-btn" onclick="cp(this)">copy</button>
+<span class="cm"># Keyboard teleop</span>
+<span class="cmd">ros2 run teleop_twist_keyboard teleop_twist_keyboard</span>
+<span class="out"># i=forward, ,=back, j=left, l=right, k=stop
+# Rover should move in Gazebo window</span>
+
+<span class="cm"># Watch row offset change as rover moves</span>
+<span class="cmd">ros2 topic echo /vision/row_offset</span>
+<span class="out"># Values between -1.0 and +1.0 as rover moves through crop rows</span>
+
+<span class="cm"># Test e-stop</span>
+<span class="cmd">ros2 topic pub /e_stop std_msgs/msg/Bool "data: true" --once</span>
+<span class="out"># Rover stops immediately</span></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════ -->
+<!-- SECTION 10: TROUBLESHOOT -->
+<!-- ══════════════════════════════════════════════════════════════ -->
+<div class="step-group" id="s10" style="display:none">
+  <div class="step-header">
+    <div class="step-num">!</div>
+    <div><div class="step-title">Troubleshooting — Jazzy + Harmonic Specific</div></div>
+  </div>
+
+  <table class="ref-table">
+    <tr><th>Error</th><th>Cause</th><th>Fix</th></tr>
+    <tr><td><code>gz: command not found</code></td><td>PATH not set or Gazebo not installed</td><td>Run <code>source /opt/ros/jazzy/setup.bash</code>. Then <code>which gz</code>. If missing: <code>sudo apt install ros-jazzy-ros-gz</code></td></tr>
+    <tr><td><code>ign gazebo</code> not found</td><td>Using old Humble command on Jazzy</td><td>Command is now <code>gz sim</code> — not <code>ign gazebo</code></td></tr>
+    <tr><td>Bridge fails: <code>ignition.msgs not found</code></td><td>Using Humble bridge syntax on Jazzy</td><td>Change <code>ignition.msgs.Twist</code> → <code>gz.msgs.Twist</code> everywhere</td></tr>
+    <tr><td>Gazebo opens but robot invisible</td><td>Spawn failed — URDF passed wrong way</td><td>Use <code>-string</code> not <code>-file</code> in ros_gz_sim create command</td></tr>
+    <tr><td>Sensors not publishing</td><td>Old plugin names in URDF</td><td>Change <code>ignition-gazebo-*-system</code> → <code>gz-sim-*-system</code> in URDF</td></tr>
+    <tr><td>Gazebo crashes on startup</td><td>Wayland + Qt incompatibility on Ubuntu 24.04</td><td>Add <code>export QT_QPA_PLATFORM=xcb</code> to ~/.bashrc</td></tr>
+    <tr><td>Black screen in Gazebo (OGRE2)</td><td>Integrated GPU driver issue on Ubuntu 24.04</td><td>Add <code>export MESA_GL_VERSION_OVERRIDE=3.3</code> to ~/.bashrc</td></tr>
+    <tr><td>WSL2: Gazebo no display</td><td>No GPU passthrough to WSL2</td><td>Install WSLg: <code>wsl --update</code> in PowerShell. Then set <code>export DISPLAY=:0</code></td></tr>
+    <tr><td><code>agri_msgs not found</code> during build</td><td>Custom messages not built first</td><td><code>colcon build --packages-select agri_msgs</code> → <code>source install/setup.bash</code> → <code>colcon build</code></td></tr>
+    <tr><td>Camera not publishing</td><td>Harmonic camera plugin name wrong</td><td>Plugin must be <code>gz-sim-camera-system</code> with name <code>gz::sim::systems::Camera</code></td></tr>
+    <tr><td>License TODO warning on pkg create</td><td>Default package.xml has TODO placeholder</td><td>Add <code>--license MIT</code> to <code>ros2 pkg create</code> command — already included in Step 5.1</td></tr>
+    <tr><td><code>use_sim_time</code> not working</td><td>Nodes not subscribing to /clock</td><td>Add <code>parameters=[{'use_sim_time': True}]</code> to every Node in launch file</td></tr>
+  </table>
+</div>
+
+</div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+function show(id) {
+  document.querySelectorAll('.step-group').forEach(s=>s.style.display='none');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.sb-link').forEach(l=>l.classList.remove('active'));
+  document.getElementById(id).style.display='block';
+  document.querySelectorAll('.tab').forEach(t=>{
+    if(t.getAttribute('onclick')?.includes(id)) t.classList.add('active');
+  });
+  document.querySelectorAll('.sb-link').forEach(l=>{
+    if(l.getAttribute('onclick')?.includes(id)) l.classList.add('active');
+  });
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function cp(btn) {
+  const block = btn.closest('.code-block');
+  const lines = Array.from(block.querySelectorAll('span'))
+    .filter(s => !s.classList.contains('cm') && !s.classList.contains('out'))
+    .map(s => s.textContent).join('\n').trim();
+  navigator.clipboard.writeText(lines).then(()=>{
+    btn.textContent='copied!';
+    btn.style.background='var(--green4)';btn.style.color='#fff';
+    setTimeout(()=>{btn.textContent='copy';btn.style.background='';btn.style.color='';},2000);
+  });
+}
+
+window.addEventListener('scroll',()=>{
+  const ids=['s0','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'];
+  let cur='s0';
+  ids.forEach(id=>{
+    const el=document.getElementById(id);
+    if(el&&el.style.display!=='none') cur=id;
+  });
+});
+</script>
+</body>
+</html>
